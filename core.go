@@ -429,6 +429,8 @@ const (
 type fieldEncoding struct {
 	ContentType string
 	Delimiter   string
+	// DeepObject indexes every item of a form array (expand[0]=a).
+	DeepObject bool
 }
 
 // request describes one API call. The generated service methods build it;
@@ -444,7 +446,8 @@ type request struct {
 	BodyKind    string
 	ContentType string
 	// BodyEncoding is the media type's per-field encoding: a multipart
-	// part's Content-Type, or the delimiter of an unexploded form array.
+	// part's Content-Type, or how a form array is written (delimited or
+	// deepObject).
 	BodyEncoding map[string]fieldEncoding
 	Errors       map[string]func(int, []byte, string) error
 	// URL, when set, is an absolute next-page URL sent instead of Path and Query.
@@ -803,7 +806,10 @@ func (c *core) attempt(ctx context.Context, httpReq *http.Request, timeout time.
 }
 
 // decodeBody fills out from a success body. JSON is unmarshaled; a text or
-// binary payload lands verbatim in a *string or *[]byte target.
+// binary payload lands verbatim in a *string or *[]byte target. An untyped
+// (*any) target, such as the body a redirect-only operation's followed hop
+// returns, keeps a declared non-JSON payload as a string (text/*) or bytes,
+// and an undeclared one as bytes unless it is valid JSON.
 func decodeBody(body []byte, contentType string, out any) error {
 	switch target := out.(type) {
 	case *[]byte:
@@ -812,6 +818,25 @@ func decodeBody(body []byte, contentType string, out any) error {
 	case *string:
 		if !strings.Contains(contentType, "json") {
 			*target = string(body)
+			return nil
+		}
+	case *any:
+		// The media type is case-insensitive and may carry parameters; it is
+		// JSON only when its subtype is json or ends in +json.
+		mediaType, _, _ := strings.Cut(strings.ToLower(contentType), ";")
+		mediaType = strings.TrimSpace(mediaType)
+		_, subtype, _ := strings.Cut(mediaType, "/")
+		if mediaType == "" {
+			if !json.Valid(body) {
+				*target = body
+				return nil
+			}
+		} else if subtype != "json" && !strings.HasSuffix(subtype, "+json") {
+			if strings.HasPrefix(mediaType, "text/") {
+				*target = string(body)
+			} else {
+				*target = body
+			}
 			return nil
 		}
 	case *json.RawMessage:
@@ -898,31 +923,33 @@ func encodeDeep(values url.Values, params map[string]any) {
 	}
 	sort.Strings(keys)
 	for _, key := range keys {
-		addDeep(values, key, params[key], true)
+		addDeep(values.Add, key, params[key], true)
 	}
 }
 
-func addDeep(values url.Values, key string, value any, top bool) {
+// addDeep emits one value's pairs through add: scalars as-is, map keys in
+// order, nested slices indexed (a top-level slice repeats its key).
+func addDeep(add func(key, value string), key string, value any, top bool) {
 	if value == nil {
 		return
 	}
 	switch typed := value.(type) {
 	case string:
-		values.Add(key, typed)
+		add(key, typed)
 	case bool:
-		values.Add(key, strconv.FormatBool(typed))
+		add(key, strconv.FormatBool(typed))
 	case int:
-		values.Add(key, strconv.Itoa(typed))
+		add(key, strconv.Itoa(typed))
 	case int32:
-		values.Add(key, strconv.FormatInt(int64(typed), 10))
+		add(key, strconv.FormatInt(int64(typed), 10))
 	case int64:
-		values.Add(key, strconv.FormatInt(typed, 10))
+		add(key, strconv.FormatInt(typed, 10))
 	case float64:
-		values.Add(key, strconv.FormatFloat(typed, 'f', -1, 64))
+		add(key, strconv.FormatFloat(typed, 'f', -1, 64))
 	case time.Time:
-		values.Add(key, typed.Format(time.RFC3339))
+		add(key, typed.Format(time.RFC3339))
 	case DateTime:
-		values.Add(key, typed.String())
+		add(key, typed.String())
 	case map[string]any:
 		sub := make([]string, 0, len(typed))
 		for k := range typed {
@@ -930,18 +957,18 @@ func addDeep(values url.Values, key string, value any, top bool) {
 		}
 		sort.Strings(sub)
 		for _, k := range sub {
-			addDeep(values, key+"["+k+"]", typed[k], false)
+			addDeep(add, key+"["+k+"]", typed[k], false)
 		}
 	case []any:
 		for i, item := range typed {
 			if top {
-				addDeep(values, key, item, false)
+				addDeep(add, key, item, false)
 			} else {
-				addDeep(values, key+"["+strconv.Itoa(i)+"]", item, false)
+				addDeep(add, key+"["+strconv.Itoa(i)+"]", item, false)
 			}
 		}
 	case json.Number:
-		values.Add(key, typed.String())
+		add(key, typed.String())
 	default:
 		// Pointers, slices, and named types (params structs, enums): go
 		// through their JSON shape so a struct becomes key[field]=value and a
@@ -952,9 +979,9 @@ func addDeep(values url.Values, key string, value any, top bool) {
 		}
 		switch generic.(type) {
 		case map[string]any, []any, string, bool, json.Number:
-			addDeep(values, key, generic, top)
+			addDeep(add, key, generic, top)
 		default:
-			values.Add(key, fmt.Sprint(generic))
+			add(key, fmt.Sprint(generic))
 		}
 	}
 }
@@ -994,7 +1021,6 @@ func encodeBody(body any, kind string, contentType string, encoding map[string]f
 	}
 	switch kind {
 	case "form":
-		values := url.Values{}
 		fields, _ := body.(map[string]any)
 		if fields == nil {
 			// A params struct: its JSON tags name the form fields.
@@ -1002,25 +1028,58 @@ func encodeBody(body any, kind string, contentType string, encoding map[string]f
 				fields, _ = generic.(map[string]any)
 			}
 		}
-		// An unexploded array (encoding explode: false) is one delimited value.
-		if len(encoding) > 0 {
-			copied := make(map[string]any, len(fields))
-			for key, value := range fields {
-				copied[key] = value
-			}
-			fields = copied
+		// Fields and map keys go in key order; each field's pairs stay
+		// together, with slice items in their own order, so the TypeScript
+		// and Python runtimes send the same bytes. A top-level slice repeats
+		// its key for scalars (form/explode) and indexes map or slice items;
+		// a deepObject field indexes every item (expand[0]=a); an unexploded
+		// slice (explode: false) is one delimited value.
+		pairs := []string{}
+		emit := func(key, value string) { pairs = append(pairs, url.QueryEscape(key)+"="+url.QueryEscape(value)) }
+		keys := make([]string, 0, len(fields))
+		for key := range fields {
+			keys = append(keys, key)
 		}
-		for key, rule := range encoding {
-			if items, ok := fields[key].([]any); ok && rule.Delimiter != "" {
+		sort.Strings(keys)
+		for _, key := range keys {
+			value, rule := fields[key], encoding[key]
+			items, isList := value.([]any)
+			if !isList {
+				switch value.(type) {
+				case nil, string, bool, int, int32, int64, float64, json.Number, map[string]any:
+				default:
+					// A typed slice ([]string, []Item) takes its JSON shape.
+					if generic, ok := jsonShape(value); ok {
+						items, isList = generic.([]any)
+					}
+				}
+			}
+			if !isList {
+				addDeep(emit, key, value, false)
+				continue
+			}
+			if rule.Delimiter != "" {
 				parts := make([]string, 0, len(items))
 				for _, item := range items {
 					parts = append(parts, fmt.Sprint(item))
 				}
-				fields[key] = strings.Join(parts, rule.Delimiter)
+				emit(key, strings.Join(parts, rule.Delimiter))
+				continue
+			}
+			for i, item := range items {
+				switch item.(type) {
+				case map[string]any, []any:
+					addDeep(emit, key+"["+strconv.Itoa(i)+"]", item, false)
+				default:
+					if rule.DeepObject {
+						addDeep(emit, key+"["+strconv.Itoa(i)+"]", item, false)
+					} else {
+						addDeep(emit, key, item, false)
+					}
+				}
 			}
 		}
-		encodeDeep(values, fields)
-		return []byte(values.Encode()), "application/x-www-form-urlencoded", nil
+		return []byte(strings.Join(pairs, "&")), "application/x-www-form-urlencoded", nil
 
 	case "text":
 		return []byte(fmt.Sprint(body)), "text/plain", nil
