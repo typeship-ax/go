@@ -21,6 +21,14 @@ Free includes one saved Project, all selected Targets, and the first 25 operatio
 
 Safety: **write** · Authentication: **required**
 
+```go
+result, err := client.Projects.Create(ctx, typeship.CreateProjectRequest{}, nil)
+if err != nil {
+	return err
+}
+fmt.Println(result)
+```
+
 | Parameter | In | Type | Required | Description |
 | --- | --- | --- | --- | --- |
 | `params.IdempotencyKey` | header | `*string` | no | Identifies one logical write for 24 hours. The key is scoped to the authenticated organization and operation; generation without an organization uses a hashed network identity. Retrying the same method, path, query, If-Match header, and JSON body replays the original response. Reusing the key with changed intent returns 409. After expiry the key starts a new write. |
@@ -37,6 +45,16 @@ List Projects
 `GET /projects`
 
 Safety: **read** · Authentication: **required**
+
+```go
+it := client.Projects.List(ctx, nil)
+for it.Next() {
+	fmt.Println(it.Value())
+}
+if err := it.Err(); err != nil {
+	return err
+}
+```
 
 | Parameter | In | Type | Required | Description |
 | --- | --- | --- | --- | --- |
@@ -55,6 +73,14 @@ Get a Project
 Returns the Project's settings and Spec ID. List its Targets separately to retrieve Target configuration and Deliveries.
 
 Safety: **read** · Authentication: **required**
+
+```go
+result, err := client.Projects.Get(ctx, "prj_4f8k2m7x9q1v6b3n")
+if err != nil {
+	return err
+}
+fmt.Println(result)
+```
 
 | Parameter | In | Type | Required | Description |
 | --- | --- | --- | --- | --- |
@@ -79,6 +105,14 @@ See [conditional writes](https://typeship.dev/docs/typeship-api#conditional-writ
 
 Safety: **write** · Authentication: **required**
 
+```go
+result, err := client.Projects.Update(ctx, "prj_4f8k2m7x9q1v6b3n", typeship.UpdateProjectRequest{}, nil)
+if err != nil {
+	return err
+}
+fmt.Println(result)
+```
+
 | Parameter | In | Type | Required | Description |
 | --- | --- | --- | --- | --- |
 | `projectID` | path | `string` | yes | — |
@@ -100,6 +134,14 @@ See [conditional writes](https://typeship.dev/docs/typeship-api#conditional-writ
 
 Safety: **destructive** · Authentication: **required**
 
+```go
+result, err := client.Projects.Delete(ctx, "prj_4f8k2m7x9q1v6b3n", nil)
+if err != nil {
+	return err
+}
+fmt.Println(result)
+```
+
 | Parameter | In | Type | Required | Description |
 | --- | --- | --- | --- | --- |
 | `projectID` | path | `string` | yes | — |
@@ -120,6 +162,14 @@ If the package already matches a destination and no Draft is open, delivery crea
 
 Safety: **write** · Authentication: **required**
 
+```go
+result, err := client.Projects.Generate(ctx, "prj_4f8k2m7x9q1v6b3n", typeship.GenerateProjectRequest{}, nil)
+if err != nil {
+	return err
+}
+fmt.Println(result)
+```
+
 | Parameter | In | Type | Required | Description |
 | --- | --- | --- | --- | --- |
 | `projectID` | path | `string` | yes | — |
@@ -139,6 +189,14 @@ Get a Spec
 `GET /specs/{spec_id}`
 
 Safety: **read** · Authentication: **required**
+
+```go
+result, err := client.Specs.Get(ctx, "spec_2p8m4q7k1v9d6h3c")
+if err != nil {
+	return err
+}
+fmt.Println(result)
+```
 
 | Parameter | In | Type | Required | Description |
 | --- | --- | --- | --- | --- |
@@ -165,6 +223,14 @@ See [conditional writes](https://typeship.dev/docs/typeship-api#conditional-writ
 
 Safety: **write** · Authentication: **required**
 
+```go
+result, err := client.Specs.Update(ctx, "spec_2p8m4q7k1v9d6h3c", typeship.SpecUpdateRequest{}, nil)
+if err != nil {
+	return err
+}
+fmt.Println(result)
+```
+
 | Parameter | In | Type | Required | Description |
 | --- | --- | --- | --- | --- |
 | `specID` | path | `string` | yes | — |
@@ -186,6 +252,14 @@ Fetches the configured source now and creates a new Spec Revision only when its 
 
 Safety: **write** · Authentication: **required**
 
+```go
+result, err := client.Specs.Refresh(ctx, "spec_2p8m4q7k1v9d6h3c", nil)
+if err != nil {
+	return err
+}
+fmt.Println(result)
+```
+
 | Parameter | In | Type | Required | Description |
 | --- | --- | --- | --- | --- |
 | `specID` | path | `string` | yes | — |
@@ -206,6 +280,16 @@ Lists Spec Revisions, newest first. Source content is not included; list a revis
 
 Safety: **read** · Authentication: **required**
 
+```go
+it := client.SpecRevisions.List(ctx, nil)
+for it.Next() {
+	fmt.Println(it.Value())
+}
+if err := it.Err(); err != nil {
+	return err
+}
+```
+
 | Parameter | In | Type | Required | Description |
 | --- | --- | --- | --- | --- |
 | `params.Limit` | query | `*int64` | no | Maximum number of resources to return. Omit for 20; otherwise supply base-10 digits representing an integer from 1 to 100. Empty, malformed, or out-of-range values return 400 input_invalid. List query parameters must appear only once; repeated or unrecognized parameters return 400 query_param_invalid. |
@@ -225,6 +309,14 @@ Returns metadata for a saved Spec Revision with a Diagnostics summary. Pass `inc
 
 Safety: **read** · Authentication: **required**
 
+```go
+result, err := client.SpecRevisions.Get(ctx, "srev_6m1q8v4k2p9d7h3c", nil)
+if err != nil {
+	return err
+}
+fmt.Println(result)
+```
+
 | Parameter | In | Type | Required | Description |
 | --- | --- | --- | --- | --- |
 | `specRevisionID` | path | `string` | yes | — |
@@ -243,6 +335,16 @@ List a Spec Revision's files
 Lists the captured source files and the resolved document Typeship generated from, ordered by path. Read content with getFile.
 
 Safety: **read** · Authentication: **required**
+
+```go
+it := client.SpecRevisions.ListFiles(ctx, "srev_6m1q8v4k2p9d7h3c", nil)
+for it.Next() {
+	fmt.Println(it.Value())
+}
+if err := it.Err(); err != nil {
+	return err
+}
+```
 
 | Parameter | In | Type | Required | Description |
 | --- | --- | --- | --- | --- |
@@ -265,6 +367,14 @@ Creates a Target with its own configuration, Deliveries, and release history. Mu
 
 Safety: **write** · Authentication: **required**
 
+```go
+result, err := client.Targets.Create(ctx, typeship.TargetCreateRequest{}, nil)
+if err != nil {
+	return err
+}
+fmt.Println(result)
+```
+
 | Parameter | In | Type | Required | Description |
 | --- | --- | --- | --- | --- |
 | `params.IdempotencyKey` | header | `*string` | no | Identifies one logical write for 24 hours. The key is scoped to the authenticated organization and operation; generation without an organization uses a hashed network identity. Retrying the same method, path, query, If-Match header, and JSON body replays the original response. Reusing the key with changed intent returns 409. After expiry the key starts a new write. |
@@ -282,6 +392,16 @@ List Targets
 
 Safety: **read** · Authentication: **required**
 
+```go
+it := client.Targets.List(ctx, nil)
+for it.Next() {
+	fmt.Println(it.Value())
+}
+if err := it.Err(); err != nil {
+	return err
+}
+```
+
 | Parameter | In | Type | Required | Description |
 | --- | --- | --- | --- | --- |
 | `params.Limit` | query | `*int64` | no | Maximum number of resources to return. Omit for 20; otherwise supply base-10 digits representing an integer from 1 to 100. Empty, malformed, or out-of-range values return 400 input_invalid. List query parameters must appear only once; repeated or unrecognized parameters return 400 query_param_invalid. |
@@ -298,6 +418,14 @@ Get a Target
 `GET /targets/{target_id}`
 
 Safety: **read** · Authentication: **required**
+
+```go
+result, err := client.Targets.Get(ctx, "tgt_5m8q2v7k1p9d4h6c")
+if err != nil {
+	return err
+}
+fmt.Println(result)
+```
 
 | Parameter | In | Type | Required | Description |
 | --- | --- | --- | --- | --- |
@@ -323,6 +451,14 @@ See [conditional writes](https://typeship.dev/docs/typeship-api#conditional-writ
 
 Safety: **write** · Authentication: **required**
 
+```go
+result, err := client.Targets.Update(ctx, "tgt_5m8q2v7k1p9d4h6c", typeship.TargetUpdateRequest{}, nil)
+if err != nil {
+	return err
+}
+fmt.Println(result)
+```
+
 | Parameter | In | Type | Required | Description |
 | --- | --- | --- | --- | --- |
 | `targetID` | path | `string` | yes | — |
@@ -345,6 +481,14 @@ See [conditional writes](https://typeship.dev/docs/typeship-api#conditional-writ
 
 Safety: **destructive** · Authentication: **required**
 
+```go
+result, err := client.Targets.Delete(ctx, "tgt_5m8q2v7k1p9d4h6c", nil)
+if err != nil {
+	return err
+}
+fmt.Println(result)
+```
+
 | Parameter | In | Type | Required | Description |
 | --- | --- | --- | --- | --- |
 | `targetID` | path | `string` | yes | — |
@@ -362,6 +506,14 @@ Adopt a package release
 Checks the repository tag, package metadata, and registry artifact, then records the package as an Imported latest release. Opens the first Typeship Draft at the next major version; review it to establish the baseline for preserving existing code.
 
 Safety: **write** · Authentication: **required**
+
+```go
+result, err := client.Targets.Adopt(ctx, "tgt_5m8q2v7k1p9d4h6c", typeship.TargetAdoption{}, nil)
+if err != nil {
+	return err
+}
+fmt.Println(result)
+```
 
 | Parameter | In | Type | Required | Description |
 | --- | --- | --- | --- | --- |
@@ -389,6 +541,14 @@ A `502 follow_up_failed` means the Delivery was saved, but retiring an obsolete 
 
 Safety: **write** · Authentication: **required**
 
+```go
+result, err := client.Deliveries.Create(ctx, typeship.DeliveryCreateRequest{}, nil)
+if err != nil {
+	return err
+}
+fmt.Println(result)
+```
+
 | Parameter | In | Type | Required | Description |
 | --- | --- | --- | --- | --- |
 | `params.IdempotencyKey` | header | `*string` | no | Identifies one logical write for 24 hours. The key is scoped to the authenticated organization and operation; generation without an organization uses a hashed network identity. Retrying the same method, path, query, If-Match header, and JSON body replays the original response. Reusing the key with changed intent returns 409. After expiry the key starts a new write. |
@@ -405,6 +565,16 @@ List Deliveries
 `GET /deliveries`
 
 Safety: **read** · Authentication: **required**
+
+```go
+it := client.Deliveries.List(ctx, nil)
+for it.Next() {
+	fmt.Println(it.Value())
+}
+if err := it.Err(); err != nil {
+	return err
+}
+```
 
 | Parameter | In | Type | Required | Description |
 | --- | --- | --- | --- | --- |
@@ -424,6 +594,14 @@ Get a Delivery
 Returns the configured repository or hosted MCP Delivery for a Target. A Delivery in another organization returns 404 resource_not_found.
 
 Safety: **read** · Authentication: **required**
+
+```go
+result, err := client.Deliveries.Get(ctx, "dlv_4q8m2v7k1p9d5h6c")
+if err != nil {
+	return err
+}
+fmt.Println(result)
+```
 
 | Parameter | In | Type | Required | Description |
 | --- | --- | --- | --- | --- |
@@ -448,6 +626,14 @@ See [conditional writes](https://typeship.dev/docs/typeship-api#conditional-writ
 
 Safety: **write** · Authentication: **required**
 
+```go
+result, err := client.Deliveries.Update(ctx, "dlv_4q8m2v7k1p9d5h6c", typeship.DeliveryUpdateRequest{}, nil)
+if err != nil {
+	return err
+}
+fmt.Println(result)
+```
+
 | Parameter | In | Type | Required | Description |
 | --- | --- | --- | --- | --- |
 | `deliveryID` | path | `string` | yes | — |
@@ -471,6 +657,14 @@ See [conditional writes](https://typeship.dev/docs/typeship-api#conditional-writ
 
 Safety: **destructive** · Authentication: **required**
 
+```go
+result, err := client.Deliveries.Delete(ctx, "dlv_4q8m2v7k1p9d5h6c", nil)
+if err != nil {
+	return err
+}
+fmt.Println(result)
+```
+
 | Parameter | In | Type | Required | Description |
 | --- | --- | --- | --- | --- |
 | `deliveryID` | path | `string` | yes | — |
@@ -491,6 +685,14 @@ Returns the status of that Generation. `queued` and `running` mean generation is
 
 Safety: **read** · Authentication: **required**
 
+```go
+result, err := client.Generations.Get(ctx, "gen_7h2p5d9c3m8w1k6q")
+if err != nil {
+	return err
+}
+fmt.Println(result)
+```
+
 | Parameter | In | Type | Required | Description |
 | --- | --- | --- | --- | --- |
 | `generationID` | path | `string` | yes | — |
@@ -505,6 +707,16 @@ List Generations
 `GET /generations`
 
 Safety: **read** · Authentication: **required**
+
+```go
+it := client.Generations.List(ctx, nil)
+for it.Next() {
+	fmt.Println(it.Value())
+}
+if err := it.Err(); err != nil {
+	return err
+}
+```
 
 | Parameter | In | Type | Required | Description |
 | --- | --- | --- | --- | --- |
@@ -527,6 +739,16 @@ Lists the generated package's files, ordered by path. Read content with getFile.
 
 Safety: **read** · Authentication: **required**
 
+```go
+it := client.Generations.ListFiles(ctx, "gen_7h2p5d9c3m8w1k6q", nil)
+for it.Next() {
+	fmt.Println(it.Value())
+}
+if err := it.Err(); err != nil {
+	return err
+}
+```
+
 | Parameter | In | Type | Required | Description |
 | --- | --- | --- | --- | --- |
 | `generationID` | path | `string` | yes | — |
@@ -548,6 +770,16 @@ Lists open and merged Drafts, newest first. Each Target has one open Draft; each
 
 Safety: **read** · Authentication: **required**
 
+```go
+it := client.Drafts.List(ctx, nil)
+for it.Next() {
+	fmt.Println(it.Value())
+}
+if err := it.Err(); err != nil {
+	return err
+}
+```
+
 | Parameter | In | Type | Required | Description |
 | --- | --- | --- | --- | --- |
 | `params.Limit` | query | `*int64` | no | Maximum number of resources to return. Omit for 20; otherwise supply base-10 digits representing an integer from 1 to 100. Empty, malformed, or out-of-range values return 400 input_invalid. List query parameters must appear only once; repeated or unrecognized parameters return 400 query_param_invalid. |
@@ -567,6 +799,14 @@ Get a Draft
 Returns the Draft's status. An open Draft also reports its typed reason when action is required, next version and its source, compatibility and version assessment, blocking errors, checks, and conflict counts. The response carries an `ETag`; send it in `If-Match` when updating the Draft to avoid changing a newer version selection.
 
 Safety: **read** · Authentication: **required**
+
+```go
+result, err := client.Drafts.Get(ctx, "drf_3q7m1v8k2p5d9h4c")
+if err != nil {
+	return err
+}
+fmt.Println(result)
+```
 
 | Parameter | In | Type | Required | Description |
 | --- | --- | --- | --- | --- |
@@ -591,6 +831,14 @@ See [conditional writes](https://typeship.dev/docs/typeship-api#conditional-writ
 
 Safety: **write** · Authentication: **required**
 
+```go
+result, err := client.Drafts.Update(ctx, "drf_3q7m1v8k2p5d9h4c", typeship.DraftUpdateRequest{}, nil)
+if err != nil {
+	return err
+}
+fmt.Println(result)
+```
+
 | Parameter | In | Type | Required | Description |
 | --- | --- | --- | --- | --- |
 | `draftID` | path | `string` | yes | — |
@@ -612,6 +860,16 @@ Lists the Draft's files that differ from the last merged package or need a confl
 Returns `409 resource_changed` while Typeship is carrying the Draft's latest commit forward (status working), or when the Draft changes between pages.
 
 Safety: **read** · Authentication: **required**
+
+```go
+it := client.Drafts.ListFiles(ctx, "drf_3q7m1v8k2p5d9h4c", nil)
+for it.Next() {
+	fmt.Println(it.Value())
+}
+if err := it.Err(); err != nil {
+	return err
+}
+```
 
 | Parameter | In | Type | Required | Description |
 | --- | --- | --- | --- | --- |
@@ -635,6 +893,14 @@ Conflict decisions are saved together and can be replaced until applied. Choosin
 
 Safety: **write** · Authentication: **required**
 
+```go
+result, err := client.Drafts.Resolve(ctx, "drf_3q7m1v8k2p5d9h4c", typeship.DraftResolveRequest{})
+if err != nil {
+	return err
+}
+fmt.Println(result)
+```
+
 | Parameter | In | Type | Required | Description |
 | --- | --- | --- | --- | --- |
 | `draftID` | path | `string` | yes | — |
@@ -653,6 +919,14 @@ Recover a Draft's history
 When the Draft has status `action_required` and reason `history_rewritten`, review affected files with `listDraftFiles` and `filter=history`, then approve with the Draft's `history_recovery` revisions. Approval saves the recovery without changing Git and returns the Draft; the next generation rebuilds it from the rewritten default branch. The previous Draft branch stays available, and overlapping code comes back as conflicts to resolve. A rewritten Draft branch alone needs no approval.
 
 Safety: **write** · Authentication: **required**
+
+```go
+result, err := client.Drafts.Recover(ctx, "drf_3q7m1v8k2p5d9h4c", typeship.DraftRecoverRequest{})
+if err != nil {
+	return err
+}
+fmt.Println(result)
+```
 
 | Parameter | In | Type | Required | Description |
 | --- | --- | --- | --- | --- |
@@ -673,6 +947,16 @@ List Releases
 
 Safety: **read** · Authentication: **required**
 
+```go
+it := client.Releases.List(ctx, nil)
+for it.Next() {
+	fmt.Println(it.Value())
+}
+if err := it.Err(); err != nil {
+	return err
+}
+```
+
 | Parameter | In | Type | Required | Description |
 | --- | --- | --- | --- | --- |
 | `params.Limit` | query | `*int64` | no | Maximum number of resources to return. Omit for 20; otherwise supply base-10 digits representing an integer from 1 to 100. Empty, malformed, or out-of-range values return 400 input_invalid. List query parameters must appear only once; repeated or unrecognized parameters return 400 query_param_invalid. |
@@ -689,6 +973,14 @@ Get a Release
 `GET /releases/{release_id}`
 
 Safety: **read** · Authentication: **required**
+
+```go
+result, err := client.Releases.Get(ctx, "rel_7m2q8v4k1p9d5h6c")
+if err != nil {
+	return err
+}
+fmt.Println(result)
+```
 
 | Parameter | In | Type | Required | Description |
 | --- | --- | --- | --- | --- |
@@ -711,6 +1003,14 @@ A `409 publication_not_retryable` means no Publication is queued or failed. A `5
 
 Safety: **write** · Authentication: **required**
 
+```go
+result, err := client.Releases.Retry(ctx, "rel_7m2q8v4k1p9d5h6c", nil)
+if err != nil {
+	return err
+}
+fmt.Println(result)
+```
+
 | Parameter | In | Type | Required | Description |
 | --- | --- | --- | --- | --- |
 | `releaseID` | path | `string` | yes | — |
@@ -730,6 +1030,14 @@ Get a File
 Returns one bounded chunk of an immutable file: at most 24 KiB, as UTF-8 text or, for binary bytes, base64. When next_cursor is not null, repeat the request with cursor and concatenate the chunks in order. A file ID always returns the same bytes.
 
 Safety: **read** · Authentication: **required**
+
+```go
+result, err := client.Files.Get(ctx, "file_4k8m2v7q1p9d5h6c", nil)
+if err != nil {
+	return err
+}
+fmt.Println(result)
+```
 
 | Parameter | In | Type | Required | Description |
 | --- | --- | --- | --- | --- |
@@ -759,6 +1067,14 @@ An anonymous URL request without source headers may return `claim.url`. Sign in 
 
 Safety: **write** · Authentication: **optional**
 
+```go
+result, err := client.Packages.Generate(ctx, typeship.GenerateRequest{}, nil)
+if err != nil {
+	return err
+}
+fmt.Println(result)
+```
+
 | Parameter | In | Type | Required | Description |
 | --- | --- | --- | --- | --- |
 | `params.IdempotencyKey` | header | `*string` | no | Identifies one logical write for 24 hours. The key is scoped to the authenticated organization and operation; generation without an organization uses a hashed network identity. Retrying the same method, path, query, If-Match header, and JSON body replays the original response. Reusing the key with changed intent returns 409. After expiry the key starts a new write. |
@@ -780,6 +1096,14 @@ The local MCP server saves this binary response to disk. On a hosted MCP connect
 
 Safety: **read** · Authentication: **none**
 
+```go
+result, err := client.Packages.Download(ctx, typeship.PackagesDownloadParams{Token: "parcel_download_example_token_1234567890123"})
+if err != nil {
+	return err
+}
+fmt.Println(result)
+```
+
 | Parameter | In | Type | Required | Description |
 | --- | --- | --- | --- | --- |
 | `params.Token` | query | `string` | yes | Private download token from download.url in the generation result. |
@@ -799,6 +1123,14 @@ Returns the organization associated with your credential. The Typeship CLI uses 
 
 Safety: **read** · Authentication: **required**
 
+```go
+result, err := client.Organization.Get(ctx)
+if err != nil {
+	return err
+}
+fmt.Println(result)
+```
+
 Returns: `(*Organization, error)`
 Errors: `*UnauthorizedError` (401), `*ForbiddenError` (403), `*RateLimitError` (429), `*ServerError` (500)
 
@@ -813,6 +1145,16 @@ List API keys
 Lists key metadata and the last four characters of each key. Full keys are not returned. Create keys in the Console.
 
 Safety: **read** · Authentication: **required**
+
+```go
+it := client.APIKeys.List(ctx, nil)
+for it.Next() {
+	fmt.Println(it.Value())
+}
+if err := it.Err(); err != nil {
+	return err
+}
+```
 
 | Parameter | In | Type | Required | Description |
 | --- | --- | --- | --- | --- |
@@ -833,6 +1175,14 @@ Returns the key summary and its ETag for conditional revocation.
 
 Safety: **read** · Authentication: **required**
 
+```go
+result, err := client.APIKeys.Get(ctx, "apikey_2nY8mR6pQ4vK9cH3")
+if err != nil {
+	return err
+}
+fmt.Println(result)
+```
+
 | Parameter | In | Type | Required | Description |
 | --- | --- | --- | --- | --- |
 | `apiKeyID` | path | `string` | yes | — |
@@ -852,6 +1202,14 @@ With OAuth, members can revoke their own keys; organization admins can revoke an
 See [conditional writes](https://typeship.dev/docs/typeship-api#conditional-writes) for ETag and If-Match.
 
 Safety: **write** · Authentication: **required**
+
+```go
+result, err := client.APIKeys.Revoke(ctx, "apikey_2nY8mR6pQ4vK9cH3", nil)
+if err != nil {
+	return err
+}
+fmt.Println(result)
+```
 
 | Parameter | In | Type | Required | Description |
 | --- | --- | --- | --- | --- |
