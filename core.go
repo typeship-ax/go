@@ -261,13 +261,15 @@ type core struct {
 	basicCredential    *authValue
 	oauthCredential    *authValue
 	configurationError error
-	baseURL            string
-	httpClient         *http.Client
-	headers            map[string]authValue
-	query              map[string]authValue
-	userAgent          string
-	timeout            time.Duration
-	maxRetries         int
+	// allowAnonymous lets New build a client with no credential.
+	allowAnonymous bool
+	baseURL        string
+	httpClient     *http.Client
+	headers        map[string]authValue
+	query          map[string]authValue
+	userAgent      string
+	timeout        time.Duration
+	maxRetries     int
 	// maxRetryWait is the longest server-requested wait a retry honors.
 	maxRetryWait time.Duration
 	retry        RetryPolicy
@@ -429,6 +431,8 @@ const (
 type fieldEncoding struct {
 	ContentType string
 	Delimiter   string
+	// DeepObject indexes every item of a form array (expand[0]=a).
+	DeepObject bool
 }
 
 // request describes one API call. The generated service methods build it;
@@ -439,12 +443,16 @@ type request struct {
 	Method      string
 	Path        string
 	Query       map[string]any
-	Headers     map[string]string
-	Body        any
-	BodyKind    string
-	ContentType string
+	// DeepObjectQuery names the query parameters whose slices are indexed
+	// (expand[0]=a), from style: deepObject; other slices repeat the key.
+	DeepObjectQuery []string
+	Headers         map[string]string
+	Body            any
+	BodyKind        string
+	ContentType     string
 	// BodyEncoding is the media type's per-field encoding: a multipart
-	// part's Content-Type, or the delimiter of an unexploded form array.
+	// part's Content-Type, or how a form array is written (delimited or
+	// deepObject).
 	BodyEncoding map[string]fieldEncoding
 	Errors       map[string]func(int, []byte, string) error
 	// URL, when set, is an absolute next-page URL sent instead of Path and Query.
@@ -554,12 +562,12 @@ func (c *core) do(ctx context.Context, req request, out any, opts ...RequestOpti
 		if req.URL != "" {
 			// A next-page URL (checked against the base origin by the iterator)
 			// replaces the path and query; query credentials still ride along.
-			endpoint, err = c.buildURL(ctx, "", nil, req.Credentials.Query)
+			endpoint, err = c.buildURL(ctx, "", nil, nil, req.Credentials.Query)
 			if err == nil {
 				endpoint, err = withURLQuery(req.URL, endpoint)
 			}
 		} else {
-			endpoint, err = c.buildURL(ctx, req.Path, req.Query, req.Credentials.Query)
+			endpoint, err = c.buildURL(ctx, req.Path, req.Query, req.DeepObjectQuery, req.Credentials.Query)
 		}
 		if err != nil {
 			return err
@@ -585,14 +593,14 @@ func (c *core) do(ctx context.Context, req request, out any, opts ...RequestOpti
 			})
 			if attempt < attempts && retryAllowed && ctx.Err() == nil {
 				if automaticKey {
-					original = &TransportError{Code: "transport_error", Method: req.Method, URL: endpoint, Err: err}
+					original = &TransportError{Code: "transport_error", Method: req.Method, URL: redactURL(endpoint), Err: err}
 				}
 				if sleepErr := sleepCtx(ctx, backoff(attempt, policy)); sleepErr != nil {
 					return sleepErr
 				}
 				continue
 			}
-			transportErr := &TransportError{Code: "transport_error", Method: req.Method, URL: endpoint, Err: err}
+			transportErr := &TransportError{Code: "transport_error", Method: req.Method, URL: redactURL(endpoint), Err: err}
 			if c.onError != nil {
 				c.onError(transportErr, req.Method, req.Path)
 			}
@@ -622,7 +630,7 @@ func (c *core) do(ctx context.Context, req request, out any, opts ...RequestOpti
 				}
 				continue
 			}
-			return &TransportError{Code: "transport_error", Status: resp.StatusCode, RequestID: requestID, Body: body, Method: req.Method, URL: endpoint, Err: readErr}
+			return &TransportError{Code: "transport_error", Status: resp.StatusCode, RequestID: requestID, Body: body, Method: req.Method, URL: redactURL(endpoint), Err: readErr}
 		}
 
 		// A conditional request matched: nothing changed. Returned as an
@@ -714,7 +722,7 @@ func (c *core) do(ctx context.Context, req request, out any, opts ...RequestOpti
 		return apiErr
 	}
 
-	return &TransportError{Code: "transport_error", Method: req.Method, URL: endpoint, Err: lastErr}
+	return &TransportError{Code: "transport_error", Method: req.Method, URL: redactURL(endpoint), Err: lastErr}
 }
 
 func requestIDFromBody(body []byte) string {
@@ -792,7 +800,7 @@ func (c *core) attempt(ctx context.Context, httpReq *http.Request, timeout time.
 	}
 	resp, err := c.httpClient.Do(httpReq)
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, redactURLError(err)
 	}
 	if c.onResponse != nil {
 		c.onResponse(resp)
@@ -802,8 +810,45 @@ func (c *core) attempt(ctx context.Context, httpReq *http.Request, timeout time.
 	return resp, body, readErr
 }
 
+// redactURL returns raw without userinfo or query values, which can carry
+// credentials (api_key, signatures), for error messages and debug events.
+func redactURL(raw string) string {
+	u, err := url.Parse(raw)
+	if err != nil {
+		return "[unparseable URL]"
+	}
+	u.User = nil
+	if u.RawQuery != "" {
+		pairs := strings.Split(u.RawQuery, "&")
+		for i, pair := range pairs {
+			name, _, hasValue := strings.Cut(pair, "=")
+			if hasValue {
+				pairs[i] = name + "=[REDACTED]"
+			} else {
+				pairs[i] = "[REDACTED]"
+			}
+		}
+		u.RawQuery = strings.Join(pairs, "&")
+	}
+	u.ForceQuery = false
+	u.Fragment, u.RawFragment = "", ""
+	return u.String()
+}
+
+// redactURLError redacts the request URL that a *url.Error from
+// http.Client.Do repeats in its message.
+func redactURLError(err error) error {
+	if urlErr, ok := err.(*url.Error); ok {
+		urlErr.URL = redactURL(urlErr.URL)
+	}
+	return err
+}
+
 // decodeBody fills out from a success body. JSON is unmarshaled; a text or
-// binary payload lands verbatim in a *string or *[]byte target.
+// binary payload lands verbatim in a *string or *[]byte target. An untyped
+// (*any) target, such as the body a redirect-only operation's followed hop
+// returns, keeps a declared non-JSON payload as a string (text/*) or bytes,
+// and an undeclared one as bytes unless it is valid JSON.
 func decodeBody(body []byte, contentType string, out any) error {
 	switch target := out.(type) {
 	case *[]byte:
@@ -812,6 +857,25 @@ func decodeBody(body []byte, contentType string, out any) error {
 	case *string:
 		if !strings.Contains(contentType, "json") {
 			*target = string(body)
+			return nil
+		}
+	case *any:
+		// The media type is case-insensitive and may carry parameters; it is
+		// JSON only when its subtype is json or ends in +json.
+		mediaType, _, _ := strings.Cut(strings.ToLower(contentType), ";")
+		mediaType = strings.TrimSpace(mediaType)
+		_, subtype, _ := strings.Cut(mediaType, "/")
+		if mediaType == "" {
+			if !json.Valid(body) {
+				*target = body
+				return nil
+			}
+		} else if subtype != "json" && !strings.HasSuffix(subtype, "+json") {
+			if strings.HasPrefix(mediaType, "text/") {
+				*target = string(body)
+			} else {
+				*target = body
+			}
 			return nil
 		}
 	case *json.RawMessage:
@@ -864,7 +928,7 @@ func withURLQuery(target string, authenticated string) (string, error) {
 	return parsed.String(), nil
 }
 
-func (c *core) buildURL(ctx context.Context, path string, query map[string]any, authQuery ...map[string]authValue) (string, error) {
+func (c *core) buildURL(ctx context.Context, path string, query map[string]any, deepObject []string, authQuery ...map[string]authValue) (string, error) {
 	endpoint := strings.TrimRight(c.baseURL, "/") + path
 	values := url.Values{}
 	for _, source := range append([]map[string]authValue{c.query}, authQuery...) {
@@ -878,7 +942,7 @@ func (c *core) buildURL(ctx context.Context, path string, query map[string]any, 
 			}
 		}
 	}
-	encodeDeep(values, query)
+	encodeDeep(values, query, deepObject)
 	if len(values) == 0 {
 		return endpoint, nil
 	}
@@ -890,39 +954,44 @@ func (c *core) buildURL(ctx context.Context, path string, query map[string]any, 
 }
 
 // encodeDeep flattens nested values into bracketed keys:
-// {"created": {"gte": 5}} becomes created[gte]=5.
-func encodeDeep(values url.Values, params map[string]any) {
+// {"created": {"gte": 5}} becomes created[gte]=5. A top-level slice repeats
+// its key (ids=a&ids=b), OpenAPI's form/explode default, unless the
+// parameter is a deepObject, whose items are indexed (expand[0]=a), as
+// Stripe reads them.
+func encodeDeep(values url.Values, params map[string]any, deepObject []string) {
 	keys := make([]string, 0, len(params))
 	for key := range params {
 		keys = append(keys, key)
 	}
 	sort.Strings(keys)
 	for _, key := range keys {
-		addDeep(values, key, params[key], true)
+		addDeep(values.Add, key, params[key], !stringIn(deepObject, key))
 	}
 }
 
-func addDeep(values url.Values, key string, value any, top bool) {
+// addDeep emits one value's pairs through add: scalars as-is, map keys in
+// order, nested slices indexed (a top-level slice repeats its key).
+func addDeep(add func(key, value string), key string, value any, top bool) {
 	if value == nil {
 		return
 	}
 	switch typed := value.(type) {
 	case string:
-		values.Add(key, typed)
+		add(key, typed)
 	case bool:
-		values.Add(key, strconv.FormatBool(typed))
+		add(key, strconv.FormatBool(typed))
 	case int:
-		values.Add(key, strconv.Itoa(typed))
+		add(key, strconv.Itoa(typed))
 	case int32:
-		values.Add(key, strconv.FormatInt(int64(typed), 10))
+		add(key, strconv.FormatInt(int64(typed), 10))
 	case int64:
-		values.Add(key, strconv.FormatInt(typed, 10))
+		add(key, strconv.FormatInt(typed, 10))
 	case float64:
-		values.Add(key, strconv.FormatFloat(typed, 'f', -1, 64))
+		add(key, strconv.FormatFloat(typed, 'f', -1, 64))
 	case time.Time:
-		values.Add(key, typed.Format(time.RFC3339))
+		add(key, typed.Format(time.RFC3339))
 	case DateTime:
-		values.Add(key, typed.String())
+		add(key, typed.String())
 	case map[string]any:
 		sub := make([]string, 0, len(typed))
 		for k := range typed {
@@ -930,18 +999,18 @@ func addDeep(values url.Values, key string, value any, top bool) {
 		}
 		sort.Strings(sub)
 		for _, k := range sub {
-			addDeep(values, key+"["+k+"]", typed[k], false)
+			addDeep(add, key+"["+k+"]", typed[k], false)
 		}
 	case []any:
 		for i, item := range typed {
 			if top {
-				addDeep(values, key, item, false)
+				addDeep(add, key, item, false)
 			} else {
-				addDeep(values, key+"["+strconv.Itoa(i)+"]", item, false)
+				addDeep(add, key+"["+strconv.Itoa(i)+"]", item, false)
 			}
 		}
 	case json.Number:
-		values.Add(key, typed.String())
+		add(key, typed.String())
 	default:
 		// Pointers, slices, and named types (params structs, enums): go
 		// through their JSON shape so a struct becomes key[field]=value and a
@@ -952,9 +1021,9 @@ func addDeep(values url.Values, key string, value any, top bool) {
 		}
 		switch generic.(type) {
 		case map[string]any, []any, string, bool, json.Number:
-			addDeep(values, key, generic, top)
+			addDeep(add, key, generic, top)
 		default:
-			values.Add(key, fmt.Sprint(generic))
+			add(key, fmt.Sprint(generic))
 		}
 	}
 }
@@ -994,7 +1063,6 @@ func encodeBody(body any, kind string, contentType string, encoding map[string]f
 	}
 	switch kind {
 	case "form":
-		values := url.Values{}
 		fields, _ := body.(map[string]any)
 		if fields == nil {
 			// A params struct: its JSON tags name the form fields.
@@ -1002,25 +1070,58 @@ func encodeBody(body any, kind string, contentType string, encoding map[string]f
 				fields, _ = generic.(map[string]any)
 			}
 		}
-		// An unexploded array (encoding explode: false) is one delimited value.
-		if len(encoding) > 0 {
-			copied := make(map[string]any, len(fields))
-			for key, value := range fields {
-				copied[key] = value
-			}
-			fields = copied
+		// Fields and map keys go in key order; each field's pairs stay
+		// together, with slice items in their own order, so the TypeScript
+		// and Python runtimes send the same bytes. A top-level slice repeats
+		// its key for scalars (form/explode) and indexes map or slice items;
+		// a deepObject field indexes every item (expand[0]=a); an unexploded
+		// slice (explode: false) is one delimited value.
+		pairs := []string{}
+		emit := func(key, value string) { pairs = append(pairs, url.QueryEscape(key)+"="+url.QueryEscape(value)) }
+		keys := make([]string, 0, len(fields))
+		for key := range fields {
+			keys = append(keys, key)
 		}
-		for key, rule := range encoding {
-			if items, ok := fields[key].([]any); ok && rule.Delimiter != "" {
+		sort.Strings(keys)
+		for _, key := range keys {
+			value, rule := fields[key], encoding[key]
+			items, isList := value.([]any)
+			if !isList {
+				switch value.(type) {
+				case nil, string, bool, int, int32, int64, float64, json.Number, map[string]any:
+				default:
+					// A typed slice ([]string, []Item) takes its JSON shape.
+					if generic, ok := jsonShape(value); ok {
+						items, isList = generic.([]any)
+					}
+				}
+			}
+			if !isList {
+				addDeep(emit, key, value, false)
+				continue
+			}
+			if rule.Delimiter != "" {
 				parts := make([]string, 0, len(items))
 				for _, item := range items {
 					parts = append(parts, fmt.Sprint(item))
 				}
-				fields[key] = strings.Join(parts, rule.Delimiter)
+				emit(key, strings.Join(parts, rule.Delimiter))
+				continue
+			}
+			for i, item := range items {
+				switch item.(type) {
+				case map[string]any, []any:
+					addDeep(emit, key+"["+strconv.Itoa(i)+"]", item, false)
+				default:
+					if rule.DeepObject {
+						addDeep(emit, key+"["+strconv.Itoa(i)+"]", item, false)
+					} else {
+						addDeep(emit, key, item, false)
+					}
+				}
 			}
 		}
-		encodeDeep(values, fields)
-		return []byte(values.Encode()), "application/x-www-form-urlencoded", nil
+		return []byte(strings.Join(pairs, "&")), "application/x-www-form-urlencoded", nil
 
 	case "text":
 		return []byte(fmt.Sprint(body)), "text/plain", nil
