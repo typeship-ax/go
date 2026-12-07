@@ -22,7 +22,7 @@ Free includes one saved Project, all selected Targets, and the first 25 operatio
 Safety: **write** · Authentication: **required**
 
 ```go
-result, err := client.Projects.Create(ctx, typeship.CreateProjectRequest{}, nil)
+result, err := client.Projects.Create(ctx, typeship.CreateProjectRequest{Name: "Parcel API", Spec: typeship.SpecFields{}}, nil)
 if err != nil {
 	return err
 }
@@ -106,7 +106,7 @@ See [conditional writes](https://typeship.dev/docs/typeship-api#conditional-writ
 Safety: **write** · Authentication: **required**
 
 ```go
-result, err := client.Projects.Update(ctx, "prj_4f8k2m7x9q1v6b3n", typeship.UpdateProjectRequest{}, nil)
+result, err := client.Projects.Update(ctx, "prj_4f8k2m7x9q1v6b3n", typeship.UpdateProjectRequest{AutoGenerate: typeship.Ptr(false)}, nil)
 if err != nil {
 	return err
 }
@@ -163,7 +163,7 @@ If the package already matches a destination and no Draft is open, delivery crea
 Safety: **write** · Authentication: **required**
 
 ```go
-result, err := client.Projects.Generate(ctx, "prj_4f8k2m7x9q1v6b3n", typeship.GenerateProjectRequest{}, nil)
+result, err := client.Projects.Generate(ctx, "prj_4f8k2m7x9q1v6b3n", typeship.GenerateProjectRequest{TargetID: typeship.Ptr(typeship.TargetID("tgt_5m8q2v7k1p9d4h6c"))}, nil)
 if err != nil {
 	return err
 }
@@ -248,7 +248,7 @@ Refresh a Spec
 
 `POST /specs/{spec_id}/refresh`
 
-Fetches the configured source now and creates a new Spec Revision only when its content changes. Diagnostics then reads that revision. If automatic generation is enabled, refresh queues generation for active Targets even when the source is unchanged. A `502 follow_up_failed` means the new Spec Revision was recorded but generation could not be queued.
+Fetches the configured source now and creates a new Spec Revision only when its content changes. Diagnostics then reads that revision. If automatic generation is enabled and the refreshed Spec differs from the one last generated, refresh queues generation for active Targets. An unchanged Spec queues nothing; use `POST /projects/{project_id}/generate` to force generation. A `502 follow_up_failed` means the new Spec Revision was recorded but generation could not be queued.
 
 Safety: **write** · Authentication: **required**
 
@@ -370,7 +370,7 @@ Creates a Target with its own configuration, Deliveries, and release history. Mu
 Safety: **write** · Authentication: **required**
 
 ```go
-result, err := client.Targets.Create(ctx, typeship.TargetCreateRequest{}, nil)
+result, err := client.Targets.Create(ctx, typeship.TargetCreateRequest{ProjectID: typeship.ProjectID("prj_4f8k2m7x9q1v6b3n"), Name: "Parcel CLI", Type: typeship.GeneratorKindCLI}, nil)
 if err != nil {
 	return err
 }
@@ -454,7 +454,7 @@ See [conditional writes](https://typeship.dev/docs/typeship-api#conditional-writ
 Safety: **write** · Authentication: **required**
 
 ```go
-result, err := client.Targets.Update(ctx, "tgt_5m8q2v7k1p9d4h6c", typeship.TargetUpdateRequest{}, nil)
+result, err := client.Targets.Update(ctx, "tgt_5m8q2v7k1p9d4h6c", typeship.TargetUpdateRequest{Status: typeship.Ptr(typeship.StatusDisabled)}, nil)
 if err != nil {
 	return err
 }
@@ -510,7 +510,7 @@ Checks the repository tag, package metadata, and registry artifact, then records
 Safety: **write** · Authentication: **required**
 
 ```go
-result, err := client.Targets.Adopt(ctx, "tgt_5m8q2v7k1p9d4h6c", typeship.TargetAdoption{}, nil)
+result, err := client.Targets.Adopt(ctx, "tgt_5m8q2v7k1p9d4h6c", typeship.TargetAdoption{Version: "1.0.0", Tag: "v1.0.0"}, nil)
 if err != nil {
 	return err
 }
@@ -629,7 +629,7 @@ See [conditional writes](https://typeship.dev/docs/typeship-api#conditional-writ
 Safety: **write** · Authentication: **required**
 
 ```go
-result, err := client.Deliveries.Update(ctx, "dlv_4q8m2v7k1p9d5h6c", typeship.DeliveryUpdateRequest{}, nil)
+result, err := client.Deliveries.Update(ctx, "dlv_4q8m2v7k1p9d5h6c", typeship.DeliveryUpdateRequest{Repository: typeship.RepositoryDeliverySettingsInput{Provider: typeship.RepositoryProviderGithub, Identifier: typeship.RepositoryIdentifier("parcel-example/parcel-client"), ModulePath: typeship.Ptr("github.com/parcel-example/parcel-client"), PublishOnMerge: typeship.Ptr(true)}}, nil)
 if err != nil {
 	return err
 }
@@ -836,7 +836,7 @@ See [conditional writes](https://typeship.dev/docs/typeship-api#conditional-writ
 Safety: **write** · Authentication: **required**
 
 ```go
-result, err := client.Drafts.Update(ctx, "drf_3q7m1v8k2p5d9h4c", typeship.DraftUpdateRequest{}, nil)
+result, err := client.Drafts.Update(ctx, "drf_3q7m1v8k2p5d9h4c", typeship.DraftUpdateRequest{VersionNext: typeship.Ptr("1.1.0")}, nil)
 if err != nil {
 	return err
 }
@@ -866,7 +866,7 @@ Conflict decisions are saved together and can be replaced until applied. Choosin
 Safety: **write** · Authentication: **required**
 
 ```go
-result, err := client.Drafts.Resolve(ctx, "drf_3q7m1v8k2p5d9h4c", typeship.DraftResolveRequest{})
+result, err := client.Drafts.Resolve(ctx, "drf_3q7m1v8k2p5d9h4c", typeship.DraftResolveRequest{ExpectedHeadSha: "0123456789abcdef0123456789abcdef01234567"})
 if err != nil {
 	return err
 }
@@ -893,7 +893,7 @@ When the Draft has status `action_required` and reason `history_rewritten`, revi
 Safety: **write** · Authentication: **required**
 
 ```go
-result, err := client.Drafts.Recover(ctx, "drf_3q7m1v8k2p5d9h4c", typeship.DraftRecoverRequest{})
+result, err := client.Drafts.Recover(ctx, "drf_3q7m1v8k2p5d9h4c", typeship.DraftRecoverRequest{ExpectedDefaultSha: "89abcdef0123456789abcdef0123456789abcdef", ExpectedHeadSha: typeship.Ptr("0123456789abcdef0123456789abcdef01234567")})
 if err != nil {
 	return err
 }
@@ -1074,7 +1074,7 @@ An anonymous URL request without source headers may return `claim.url`. Sign in 
 Safety: **write** · Authentication: **optional**
 
 ```go
-result, err := client.Packages.Generate(ctx, typeship.GenerateRequest{}, nil)
+result, err := client.Packages.Generate(ctx, typeship.GenerateRequest{Target: typeship.GenerateRequestTarget{Type: typeship.GeneratorKindCLI}}, nil)
 if err != nil {
 	return err
 }
