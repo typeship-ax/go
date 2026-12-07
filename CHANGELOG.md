@@ -4,7 +4,7 @@
 
 
 
-## 0.27.0 (2026-12-07) (99 breaking)
+## 0.27.0 (2026-12-07) (142 breaking)
 
 ### Added
 - `specRevisions.files.list()`: GET `/spec-revisions/{spec_revision_id}/files`
@@ -34,6 +34,7 @@
   - **breaking** `return-type-changed`: response.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolverResponse
   - `return-type-changed`: response.config.retries.idempotency\_header added: string \(optional\)
   - `return-type-changed`: response.config.naming added: NamingConfigResponse \(optional\)
+  - `documentation-changed`: summary or description changed
   - `error-schema-changed`: error 400.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 402.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
@@ -96,6 +97,12 @@
   - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 502.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
 - `projects.generate()`
+  - **breaking** `return-type-changed`: response.data\[\].coverage.generated removed \(was number\)
+  - **breaking** `return-type-changed`: response.data\[\].coverage.omitted removed \(was number\)
+  - **breaking** `return-type-changed`: response.data\[\].coverage.total removed \(was number\)
+  - `return-type-changed`: response.data\[\].coverage.generated\_count added: number \(required\)
+  - `return-type-changed`: response.data\[\].coverage.omitted\_count added: number \(required\)
+  - `return-type-changed`: response.data\[\].coverage.total\_count added: number \(required\)
   - `return-type-changed`: response.data\[\].errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `return-type-changed`: response.data\[\].type enum value removed: "go\_cli"
   - `error-schema-changed`: error 400.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
@@ -140,6 +147,10 @@
   - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 502.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
 - `specRevisions.list()`
+  - `return-type-changed`: response.data\[\].diagnostic\_summary.status enum value removed: "blocked"
+  - **breaking** `return-type-changed`: response.data\[\].diagnostic\_summary.status enum value added: "failed"
+  - **breaking** `return-type-changed`: response.data\[\].source.repository.commit\_sha variant added: GitSha
+  - **breaking** `return-type-changed`: response.data\[\].source.repository.commit\_sha variant added: null
   - `error-schema-changed`: error 400.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 403.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
@@ -147,6 +158,11 @@
   - `error-schema-changed`: error 429.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
 - `specRevisions.get()`
+  - `return-type-changed`: response.diagnostic\_summary.status enum value removed: "blocked"
+  - **breaking** `return-type-changed`: response.diagnostic\_summary.status enum value added: "failed"
+  - **breaking** `return-type-changed`: response.source.repository.commit\_sha variant added: GitSha
+  - **breaking** `return-type-changed`: response.source.repository.commit\_sha variant added: null
+  - `documentation-changed`: summary or description changed
   - `error-schema-changed`: error 400.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 403.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
@@ -167,6 +183,7 @@
   - `return-type-changed`: response.config.naming added: NamingConfigResponse \(optional\)
   - **breaking** `return-type-changed`: response.dependency removed \(was TargetDependency \| null\)
   - `return-type-changed`: response.type enum value removed: "go\_cli"
+  - `documentation-changed`: summary or description changed
   - `error-schema-changed`: error 400.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 402.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
@@ -238,6 +255,13 @@
   - `error-schema-changed`: error 429.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
 - `targets.adopt()`
+  - **breaking** `return-type-changed`: response.approvals\[\].approved\_sha type changed: string -&gt; GitSha
+  - `return-type-changed`: response.approvals\[\].source enum values removed: "draft\_pr", "source\_pr"
+  - **breaking** `return-type-changed`: response.approvals\[\].source enum values added: "draft\_pull\_request", "source\_pull\_request"
+  - **breaking** `return-type-changed`: response.checks\[\].commit\_sha type changed: string -&gt; GitSha
+  - `return-type-changed`: response.checks\[\].status enum value removed: "pending"
+  - **breaking** `return-type-changed`: response.checks\[\].status enum value added: "queued"
+  - **breaking** `return-type-changed`: response.commit\_sha type changed: string -&gt; GitSha
   - `return-type-changed`: response.publications\[\].errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 400.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
@@ -296,6 +320,12 @@
   - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 502.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
 - `generations.get()`
+  - **breaking** `return-type-changed`: response.coverage.generated removed \(was number\)
+  - **breaking** `return-type-changed`: response.coverage.omitted removed \(was number\)
+  - **breaking** `return-type-changed`: response.coverage.total removed \(was number\)
+  - `return-type-changed`: response.coverage.generated\_count added: number \(required\)
+  - `return-type-changed`: response.coverage.omitted\_count added: number \(required\)
+  - `return-type-changed`: response.coverage.total\_count added: number \(required\)
   - `return-type-changed`: response.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `return-type-changed`: response.type enum value removed: "go\_cli"
   - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
@@ -304,6 +334,12 @@
   - `error-schema-changed`: error 429.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
 - `generations.list()`
+  - **breaking** `return-type-changed`: response.data\[\].coverage.generated removed \(was number\)
+  - **breaking** `return-type-changed`: response.data\[\].coverage.omitted removed \(was number\)
+  - **breaking** `return-type-changed`: response.data\[\].coverage.total removed \(was number\)
+  - `return-type-changed`: response.data\[\].coverage.generated\_count added: number \(required\)
+  - `return-type-changed`: response.data\[\].coverage.omitted\_count added: number \(required\)
+  - `return-type-changed`: response.data\[\].coverage.total\_count added: number \(required\)
   - `return-type-changed`: response.data\[\].errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `return-type-changed`: response.data\[\].type enum value removed: "go\_cli"
   - `error-schema-changed`: error 400.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
@@ -313,7 +349,30 @@
   - `error-schema-changed`: error 429.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
 - `drafts.list()`
+  - **breaking** `param-type-changed`: request parameter.status enum value removed: "working"
+  - `param-type-changed`: request parameter.status enum value added: "running"
+  - `return-type-changed`: response.data\[\].changes.breaking\_count is now required
+  - **breaking** `return-type-changed`: response.data\[\].checks\[\].commit\_sha type changed: string -&gt; GitSha
+  - `return-type-changed`: response.data\[\].checks\[\].status enum value removed: "pending"
+  - **breaking** `return-type-changed`: response.data\[\].checks\[\].status enum value added: "queued"
+  - **breaking** `return-type-changed`: response.data\[\].conflicts removed \(was DraftConflicts \| null\)
+  - **breaking** `return-type-changed`: response.data\[\].customized\_files removed \(was number \| null\)
   - `return-type-changed`: response.data\[\].errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - **breaking** `return-type-changed`: response.data\[\].head\_sha variant added: GitSha
+  - **breaking** `return-type-changed`: response.data\[\].head\_sha variant added: null
+  - **breaking** `return-type-changed`: response.data\[\].history\_recovery.default\_sha type changed: string -&gt; GitSha
+  - **breaking** `return-type-changed`: response.data\[\].history\_recovery.head\_sha variant added: GitSha
+  - **breaking** `return-type-changed`: response.data\[\].history\_recovery.head\_sha variant added: null
+  - **breaking** `return-type-changed`: response.data\[\].history\_recovery is now optional
+  - `return-type-changed`: response.data\[\].status enum value removed: "working"
+  - **breaking** `return-type-changed`: response.data\[\].status enum value added: "running"
+  - **breaking** `return-type-changed`: response.data\[\].version removed \(was DraftVersion \| null\)
+  - `return-type-changed`: response.data\[\].conflict\_count added: number \(required\)
+  - `return-type-changed`: response.data\[\].conflict\_decided\_count added: number \(required\)
+  - `return-type-changed`: response.data\[\].customized\_file\_count added: number \| null \(required\)
+  - `return-type-changed`: response.data\[\].version\_bump\_required added: \("major" \| "minor" \| "patch" \| null\) \| \(string &amp; \{\}\) \| null \(required\)
+  - `return-type-changed`: response.data\[\].version\_correct added: boolean \| null \(required\)
+  - `return-type-changed`: response.data\[\].version\_previous added: string \| null \(required\)
   - `error-schema-changed`: error 400.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 403.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
@@ -321,14 +380,59 @@
   - `error-schema-changed`: error 429.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
 - `drafts.get()`
+  - `param-added`: request parameter.include added: Array&lt;"changelog" \| "history\_recovery"&gt; \(optional\)
+  - `return-type-changed`: response.changes.breaking\_count is now required
+  - **breaking** `return-type-changed`: response.checks\[\].commit\_sha type changed: string -&gt; GitSha
+  - `return-type-changed`: response.checks\[\].status enum value removed: "pending"
+  - **breaking** `return-type-changed`: response.checks\[\].status enum value added: "queued"
+  - **breaking** `return-type-changed`: response.conflicts removed \(was DraftConflicts \| null\)
+  - **breaking** `return-type-changed`: response.customized\_files removed \(was number \| null\)
   - `return-type-changed`: response.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - **breaking** `return-type-changed`: response.head\_sha variant added: GitSha
+  - **breaking** `return-type-changed`: response.head\_sha variant added: null
+  - **breaking** `return-type-changed`: response.history\_recovery.default\_sha type changed: string -&gt; GitSha
+  - **breaking** `return-type-changed`: response.history\_recovery.head\_sha variant added: GitSha
+  - **breaking** `return-type-changed`: response.history\_recovery.head\_sha variant added: null
+  - **breaking** `return-type-changed`: response.history\_recovery is now optional
+  - `return-type-changed`: response.status enum value removed: "working"
+  - **breaking** `return-type-changed`: response.status enum value added: "running"
+  - **breaking** `return-type-changed`: response.version removed \(was DraftVersion \| null\)
+  - `return-type-changed`: response.conflict\_count added: number \(required\)
+  - `return-type-changed`: response.conflict\_decided\_count added: number \(required\)
+  - `return-type-changed`: response.customized\_file\_count added: number \| null \(required\)
+  - `return-type-changed`: response.version\_bump\_required added: \("major" \| "minor" \| "patch" \| null\) \| \(string &amp; \{\}\) \| null \(required\)
+  - `return-type-changed`: response.version\_correct added: boolean \| null \(required\)
+  - `return-type-changed`: response.version\_previous added: string \| null \(required\)
+  - `documentation-changed`: summary or description changed
+  - **breaking** `error-added`: 400: BadRequestError
   - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 403.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 404.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 429.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
 - `drafts.update()`
+  - `return-type-changed`: response.changes.breaking\_count is now required
+  - **breaking** `return-type-changed`: response.checks\[\].commit\_sha type changed: string -&gt; GitSha
+  - `return-type-changed`: response.checks\[\].status enum value removed: "pending"
+  - **breaking** `return-type-changed`: response.checks\[\].status enum value added: "queued"
+  - **breaking** `return-type-changed`: response.conflicts removed \(was DraftConflicts \| null\)
+  - **breaking** `return-type-changed`: response.customized\_files removed \(was number \| null\)
   - `return-type-changed`: response.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - **breaking** `return-type-changed`: response.head\_sha variant added: GitSha
+  - **breaking** `return-type-changed`: response.head\_sha variant added: null
+  - **breaking** `return-type-changed`: response.history\_recovery.default\_sha type changed: string -&gt; GitSha
+  - **breaking** `return-type-changed`: response.history\_recovery.head\_sha variant added: GitSha
+  - **breaking** `return-type-changed`: response.history\_recovery.head\_sha variant added: null
+  - **breaking** `return-type-changed`: response.history\_recovery is now optional
+  - `return-type-changed`: response.status enum value removed: "working"
+  - **breaking** `return-type-changed`: response.status enum value added: "running"
+  - **breaking** `return-type-changed`: response.version removed \(was DraftVersion \| null\)
+  - `return-type-changed`: response.conflict\_count added: number \(required\)
+  - `return-type-changed`: response.conflict\_decided\_count added: number \(required\)
+  - `return-type-changed`: response.customized\_file\_count added: number \| null \(required\)
+  - `return-type-changed`: response.version\_bump\_required added: \("major" \| "minor" \| "patch" \| null\) \| \(string &amp; \{\}\) \| null \(required\)
+  - `return-type-changed`: response.version\_correct added: boolean \| null \(required\)
+  - `return-type-changed`: response.version\_previous added: string \| null \(required\)
   - `error-schema-changed`: error 400.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 403.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
@@ -340,15 +444,38 @@
   - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 502.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
 - `drafts.resolve()`
+  - **breaking** `body-field-type-changed`: request body.expected\_head\_sha type changed: string -&gt; GitShaInput
   - **breaking** `body-field-type-changed`: request body.resolutions\[\] type changed: \{ path: string; /\*\* Keep that version of the file exactly... -&gt; DraftKeepDecision
-  - **breaking** `body-field-type-changed`: request body.resolutions\[\].content removed \(was null\)
-  - **breaking** `body-field-type-changed`: request body.resolutions\[\].content\_base64 added: string \(required\)
+  - **breaking** `body-field-type-changed`: request body.resolutions\[\].content type changed: null -&gt; string
+  - `body-field-type-changed`: request body.resolutions\[\].encoding added: "utf8" \| "base64" \(optional\)
   - **breaking** `body-field-type-changed`: request body.resolutions\[\].mode added: GitFileMode \(required\)
   - **breaking** `body-field-type-changed`: request body.resolutions\[\].content\_base64 removed \(was string\)
   - **breaking** `body-field-type-changed`: request body.resolutions\[\].mode removed \(was GitFileMode\)
   - **breaking** `body-field-type-changed`: request body.resolutions\[\].content added: null \(required\)
-  - **breaking** `body-field-type-changed`: request body.resolutions\[\] type changed: \{ path: string; keep: "content"; /\*\* Final file text, sto... -&gt; DraftTextDecision
+  - **breaking** `body-field-type-changed`: request body.resolutions\[\] variant removed: \{ path: string; keep: "content"; /\*\* Final file text, sto...
+  - `return-type-changed`: response.changes.breaking\_count is now required
+  - **breaking** `return-type-changed`: response.checks\[\].commit\_sha type changed: string -&gt; GitSha
+  - `return-type-changed`: response.checks\[\].status enum value removed: "pending"
+  - **breaking** `return-type-changed`: response.checks\[\].status enum value added: "queued"
+  - **breaking** `return-type-changed`: response.conflicts removed \(was DraftConflicts \| null\)
+  - **breaking** `return-type-changed`: response.customized\_files removed \(was number \| null\)
   - `return-type-changed`: response.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - **breaking** `return-type-changed`: response.head\_sha variant added: GitSha
+  - **breaking** `return-type-changed`: response.head\_sha variant added: null
+  - **breaking** `return-type-changed`: response.history\_recovery.default\_sha type changed: string -&gt; GitSha
+  - **breaking** `return-type-changed`: response.history\_recovery.head\_sha variant added: GitSha
+  - **breaking** `return-type-changed`: response.history\_recovery.head\_sha variant added: null
+  - **breaking** `return-type-changed`: response.history\_recovery is now optional
+  - `return-type-changed`: response.status enum value removed: "working"
+  - **breaking** `return-type-changed`: response.status enum value added: "running"
+  - **breaking** `return-type-changed`: response.version removed \(was DraftVersion \| null\)
+  - `return-type-changed`: response.conflict\_count added: number \(required\)
+  - `return-type-changed`: response.conflict\_decided\_count added: number \(required\)
+  - `return-type-changed`: response.customized\_file\_count added: number \| null \(required\)
+  - `return-type-changed`: response.version\_bump\_required added: \("major" \| "minor" \| "patch" \| null\) \| \(string &amp; \{\}\) \| null \(required\)
+  - `return-type-changed`: response.version\_correct added: boolean \| null \(required\)
+  - `return-type-changed`: response.version\_previous added: string \| null \(required\)
+  - `documentation-changed`: summary or description changed
   - `error-schema-changed`: error 400.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 403.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
@@ -357,7 +484,32 @@
   - `error-schema-changed`: error 429.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
 - `drafts.recover()`
+  - **breaking** `body-field-type-changed`: request body.expected\_default\_sha type changed: string -&gt; GitShaInput
+  - `body-field-type-changed`: request body.expected\_head\_sha variant added: GitShaInput
+  - `body-field-type-changed`: request body.expected\_head\_sha variant added: null
+  - `return-type-changed`: response.changes.breaking\_count is now required
+  - **breaking** `return-type-changed`: response.checks\[\].commit\_sha type changed: string -&gt; GitSha
+  - `return-type-changed`: response.checks\[\].status enum value removed: "pending"
+  - **breaking** `return-type-changed`: response.checks\[\].status enum value added: "queued"
+  - **breaking** `return-type-changed`: response.conflicts removed \(was DraftConflicts \| null\)
+  - **breaking** `return-type-changed`: response.customized\_files removed \(was number \| null\)
   - `return-type-changed`: response.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - **breaking** `return-type-changed`: response.head\_sha variant added: GitSha
+  - **breaking** `return-type-changed`: response.head\_sha variant added: null
+  - **breaking** `return-type-changed`: response.history\_recovery.default\_sha type changed: string -&gt; GitSha
+  - **breaking** `return-type-changed`: response.history\_recovery.head\_sha variant added: GitSha
+  - **breaking** `return-type-changed`: response.history\_recovery.head\_sha variant added: null
+  - **breaking** `return-type-changed`: response.history\_recovery is now optional
+  - `return-type-changed`: response.status enum value removed: "working"
+  - **breaking** `return-type-changed`: response.status enum value added: "running"
+  - **breaking** `return-type-changed`: response.version removed \(was DraftVersion \| null\)
+  - `return-type-changed`: response.conflict\_count added: number \(required\)
+  - `return-type-changed`: response.conflict\_decided\_count added: number \(required\)
+  - `return-type-changed`: response.customized\_file\_count added: number \| null \(required\)
+  - `return-type-changed`: response.version\_bump\_required added: \("major" \| "minor" \| "patch" \| null\) \| \(string &amp; \{\}\) \| null \(required\)
+  - `return-type-changed`: response.version\_correct added: boolean \| null \(required\)
+  - `return-type-changed`: response.version\_previous added: string \| null \(required\)
+  - `documentation-changed`: summary or description changed
   - `error-schema-changed`: error 400.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 403.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
@@ -366,6 +518,13 @@
   - `error-schema-changed`: error 429.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
 - `releases.list()`
+  - **breaking** `return-type-changed`: response.data\[\].approvals\[\].approved\_sha type changed: string -&gt; GitSha
+  - `return-type-changed`: response.data\[\].approvals\[\].source enum values removed: "draft\_pr", "source\_pr"
+  - **breaking** `return-type-changed`: response.data\[\].approvals\[\].source enum values added: "draft\_pull\_request", "source\_pull\_request"
+  - **breaking** `return-type-changed`: response.data\[\].checks\[\].commit\_sha type changed: string -&gt; GitSha
+  - `return-type-changed`: response.data\[\].checks\[\].status enum value removed: "pending"
+  - **breaking** `return-type-changed`: response.data\[\].checks\[\].status enum value added: "queued"
+  - **breaking** `return-type-changed`: response.data\[\].commit\_sha type changed: string -&gt; GitSha
   - `return-type-changed`: response.data\[\].publications\[\].errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 400.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
@@ -374,6 +533,13 @@
   - `error-schema-changed`: error 429.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
 - `releases.get()`
+  - **breaking** `return-type-changed`: response.approvals\[\].approved\_sha type changed: string -&gt; GitSha
+  - `return-type-changed`: response.approvals\[\].source enum values removed: "draft\_pr", "source\_pr"
+  - **breaking** `return-type-changed`: response.approvals\[\].source enum values added: "draft\_pull\_request", "source\_pull\_request"
+  - **breaking** `return-type-changed`: response.checks\[\].commit\_sha type changed: string -&gt; GitSha
+  - `return-type-changed`: response.checks\[\].status enum value removed: "pending"
+  - **breaking** `return-type-changed`: response.checks\[\].status enum value added: "queued"
+  - **breaking** `return-type-changed`: response.commit\_sha type changed: string -&gt; GitSha
   - `return-type-changed`: response.publications\[\].errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 403.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
@@ -381,6 +547,13 @@
   - `error-schema-changed`: error 429.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
 - `releases.retry()`
+  - **breaking** `return-type-changed`: response.approvals\[\].approved\_sha type changed: string -&gt; GitSha
+  - `return-type-changed`: response.approvals\[\].source enum values removed: "draft\_pr", "source\_pr"
+  - **breaking** `return-type-changed`: response.approvals\[\].source enum values added: "draft\_pull\_request", "source\_pull\_request"
+  - **breaking** `return-type-changed`: response.checks\[\].commit\_sha type changed: string -&gt; GitSha
+  - `return-type-changed`: response.checks\[\].status enum value removed: "pending"
+  - **breaking** `return-type-changed`: response.checks\[\].status enum value added: "queued"
+  - **breaking** `return-type-changed`: response.commit\_sha type changed: string -&gt; GitSha
   - `return-type-changed`: response.publications\[\].errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 400.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
@@ -405,6 +578,12 @@
   - `body-field-type-changed`: request body.config.retries.idempotency\_header added: string \(optional\)
   - `body-field-type-changed`: request body.config.naming added: NamingConfig \(optional\)
   - **breaking** `body-field-removed`: request body.go\_sdk removed \(was GoSdkDescriptor\)
+  - **breaking** `return-type-changed`: response.coverage.generated removed \(was number\)
+  - **breaking** `return-type-changed`: response.coverage.omitted removed \(was number\)
+  - **breaking** `return-type-changed`: response.coverage.total removed \(was number\)
+  - `return-type-changed`: response.coverage.generated\_count added: number \(required\)
+  - `return-type-changed`: response.coverage.omitted\_count added: number \(required\)
+  - `return-type-changed`: response.coverage.total\_count added: number \(required\)
   - `documentation-changed`: summary or description changed
   - `error-schema-changed`: error 400.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
@@ -479,6 +658,14 @@
 - **Breaking:** SDK declaration `CLIBehavior.UpdateNotice` removed
 - **Breaking:** SDK declaration `CLIBehaviorParams` removed
 - **Breaking:** SDK declaration `CLIBehaviorResponse.UpdateNotice` removed
+- **Breaking:** SDK declaration `Change` removed
+- **Breaking:** SDK declaration `ChangeAdded` removed
+- **Breaking:** SDK declaration `ChangeDeleted` removed
+- **Breaking:** SDK declaration `ChangeEdited` removed
+- **Breaking:** SDK declaration `ChangeModeChanged` removed
+- SDK declaration `CompatibilityApproval.ApprovedSha` changed
+- **Breaking:** SDK declaration `CompatibilityApprovalSourceDraftPr` removed
+- **Breaking:** SDK declaration `CompatibilityApprovalSourceSourcePr` removed
 - SDK declaration `Config.Auth` changed
 - SDK declaration `Config.CLI` changed
 - SDK declaration `Config.MCP` changed
@@ -487,6 +674,11 @@
 - SDK declaration `CreateProjectRequest.Config` changed
 - SDK declaration `CreateProjectRequest.Spec` changed
 - SDK declaration `CreateProjectRequest.Targets` changed
+- **Breaking:** SDK declaration `DiagnosticSummaryStatusBlocked` removed
+- **Breaking:** SDK declaration `Draft.Conflicts` removed
+- **Breaking:** SDK declaration `Draft.CustomizedFiles` removed
+- SDK declaration `Draft.HeadSha` changed
+- **Breaking:** SDK declaration `Draft.Version` removed
 - **Breaking:** SDK declaration `DraftConflictDecision.AsDraftConflictDecisionVariant1` removed
 - **Breaking:** SDK declaration `DraftConflictDecision.AsDraftConflictDecisionVariant2` removed
 - **Breaking:** SDK declaration `DraftConflictDecision.AsDraftConflictDecisionVariant3` removed
@@ -502,11 +694,26 @@
 - **Breaking:** SDK declaration `DraftConflictDecisionVariant2` removed
 - **Breaking:** SDK declaration `DraftConflictDecisionVariant3` removed
 - **Breaking:** SDK declaration `DraftConflictDecisionVariant4` removed
+- **Breaking:** SDK declaration `DraftConflicts` removed
+- SDK declaration `DraftFile.Customization` changed
+- SDK declaration `DraftFileHistory.Change` changed
+- SDK declaration `DraftHistoryRecovery.DefaultSha` changed
+- SDK declaration `DraftHistoryRecovery.HeadSha` changed
+- SDK declaration `DraftRecoverRequest.ExpectedDefaultSha` changed
+- SDK declaration `DraftRecoverRequest.ExpectedHeadSha` changed
+- SDK declaration `DraftResolveRequest.ExpectedHeadSha` changed
+- **Breaking:** SDK declaration `DraftResponse.Conflicts` removed
+- **Breaking:** SDK declaration `DraftResponse.CustomizedFiles` removed
+- SDK declaration `DraftResponse.HeadSha` changed
+- **Breaking:** SDK declaration `DraftResponse.Version` removed
+- **Breaking:** SDK declaration `DraftStatusWorking` removed
+- **Breaking:** SDK declaration `DraftVersion` removed
 - **Breaking:** SDK declaration `DraftsListFilesParams` removed
 - **Breaking:** SDK declaration `DraftsListFilesParamsFilter` removed
 - **Breaking:** SDK declaration `DraftsListFilesParamsFilterConflicted` removed
 - **Breaking:** SDK declaration `DraftsListFilesParamsFilterCustomized` removed
 - **Breaking:** SDK declaration `DraftsListFilesParamsFilterHistory` removed
+- SDK declaration `DraftsService.Get` changed
 - **Breaking:** SDK declaration `DraftsService.ListFiles` removed
 - **Breaking:** SDK declaration `ErrorCodeDependencyCrossLineage` removed
 - **Breaking:** SDK declaration `ErrorCodeDependencyCrossProject` removed
@@ -519,10 +726,24 @@
 - **Breaking:** SDK declaration `ErrorCodeDependencySelf` removed
 - **Breaking:** SDK declaration `ErrorCodeDependencyUnreleased` removed
 - **Breaking:** SDK declaration `ErrorCodeDependencyWrongGenerator` removed
+- SDK declaration `File.Encoding` changed
+- SDK declaration `FileResponse.Encoding` changed
 - **Breaking:** SDK declaration `GenerateRequest.GoSDK` removed
+- SDK declaration `GenerateRequestTarget.Type` changed
+- SDK declaration `Generation.Type` changed
+- **Breaking:** SDK declaration `GenerationCoverage.Generated` removed
+- **Breaking:** SDK declaration `GenerationCoverage.Omitted` removed
+- **Breaking:** SDK declaration `GenerationCoverage.Total` removed
+- SDK declaration `GenerationResponse.Type` changed
 - **Breaking:** SDK declaration `GenerationsListFilesParams` removed
 - **Breaking:** SDK declaration `GenerationsService.ListFiles` removed
+- **Breaking:** SDK declaration `GeneratorKind` removed
+- **Breaking:** SDK declaration `GeneratorKindCLI` removed
 - **Breaking:** SDK declaration `GeneratorKindGoCLI` removed
+- **Breaking:** SDK declaration `GeneratorKindGoSDK` removed
+- **Breaking:** SDK declaration `GeneratorKindMCP` removed
+- **Breaking:** SDK declaration `GeneratorKindPythonSDK` removed
+- **Breaking:** SDK declaration `GeneratorKindTypescriptSDK` removed
 - **Breaking:** SDK declaration `GoSDKDescriptor` removed
 - SDK declaration `IdentityVerification.AccountField` changed
 - SDK declaration `IdentityVerification.Operation` changed
@@ -563,16 +784,26 @@
 - SDK declaration `PackageBehavior.LicenseText` changed
 - SDK declaration `PackageBehavior.Title` changed
 - **Breaking:** SDK declaration `PackageBehaviorParams` removed
+- SDK declaration `PackageCheck.CommitSha` changed
+- **Breaking:** SDK declaration `PackageCheckStatusPending` removed
 - **Breaking:** SDK declaration `ProjectConfigParams` removed
 - **Breaking:** SDK declaration `ProjectConfigParamsPaginationValue` removed
 - SDK declaration `ReadmeBehavior.QuickstartOperation` changed
 - **Breaking:** SDK declaration `ReadmeBehaviorParams` removed
+- SDK declaration `Release.CommitSha` changed
+- SDK declaration `ReleaseResponse.CommitSha` changed
+- SDK declaration `RepositorySpecRevisionSourceRepository.CommitSha` changed
 - **Breaking:** SDK declaration `SpecFieldsParams` removed
 - **Breaking:** SDK declaration `SpecPatchParams` removed
+- SDK declaration `SpecRevisionFile.Encoding` changed
+- **Breaking:** SDK declaration `SpecRevisionFileEncoding` removed
+- **Breaking:** SDK declaration `SpecRevisionFileEncodingBase64` removed
+- **Breaking:** SDK declaration `SpecRevisionFileEncodingUTF8` removed
 - **Breaking:** SDK declaration `SpecRevisionsListFilesParams` removed
 - **Breaking:** SDK declaration `SpecRevisionsService.ListFiles` removed
 - SDK declaration `SpecUpdateRequest.Patches` changed
 - **Breaking:** SDK declaration `Target.Dependency` removed
+- SDK declaration `Target.Type` changed
 - **Breaking:** SDK declaration `TargetAuthenticationConfigParams` removed
 - **Breaking:** SDK declaration `TargetAuthenticationEnvironmentParams` removed
 - **Breaking:** SDK declaration `TargetCLIBehaviorParams` removed
@@ -580,8 +811,10 @@
 - **Breaking:** SDK declaration `TargetConfigParams` removed
 - **Breaking:** SDK declaration `TargetConfigParamsPaginationValue` removed
 - SDK declaration `TargetCreateRequest.Config` changed
+- SDK declaration `TargetCreateRequest.Type` changed
 - **Breaking:** SDK declaration `TargetDependency` removed
 - **Breaking:** SDK declaration `TargetResponse.Dependency` removed
+- SDK declaration `TargetResponse.Type` changed
 - SDK declaration `TargetUpdateRequest.Config` changed
 - SDK declaration `UpdateProjectRequest.Config` changed
 - SDK declaration `AuthenticationConfig.UnmarshalJSON` added
@@ -601,6 +834,8 @@
 - SDK declaration `BasicCredentialVariablesResponse` added
 - SDK declaration `CLIBehavior.UnmarshalJSON` added
 - SDK declaration `CLIBehavior2` added
+- SDK declaration `CompatibilityApprovalSourceDraftPullRequest` added
+- SDK declaration `CompatibilityApprovalSourceSourcePullRequest` added
 - SDK declaration `Config.Naming` added
 - SDK declaration `ConfigPaginationValueOfBool` added
 - SDK declaration `ConfigPaginationValueOfPaginationRule` added
@@ -608,35 +843,62 @@
 - SDK declaration `DeliveryCreateRequestOfRepository` added
 - SDK declaration `DeliveryInputOfHostedMCP` added
 - SDK declaration `DeliveryInputOfRepository` added
-- SDK declaration `DraftBinaryDecision` added
-- SDK declaration `DraftConflictDecision.AsDraftBinaryDecision` added
+- SDK declaration `DiagnosticSummaryStatusFailed` added
+- SDK declaration `Draft.ConflictCount` added
+- SDK declaration `Draft.ConflictDecidedCount` added
+- SDK declaration `Draft.CustomizedFileCount` added
+- SDK declaration `Draft.VersionBumpRequired` added
+- SDK declaration `Draft.VersionCorrect` added
+- SDK declaration `Draft.VersionPrevious` added
+- SDK declaration `DraftConflictDecision.AsDraftContentDecision` added
 - SDK declaration `DraftConflictDecision.AsDraftDeleteDecision` added
 - SDK declaration `DraftConflictDecision.AsDraftKeepDecision` added
-- SDK declaration `DraftConflictDecision.AsDraftTextDecision` added
-- SDK declaration `DraftConflictDecision.FromDraftBinaryDecision` added
+- SDK declaration `DraftConflictDecision.FromDraftContentDecision` added
 - SDK declaration `DraftConflictDecision.FromDraftDeleteDecision` added
 - SDK declaration `DraftConflictDecision.FromDraftKeepDecision` added
-- SDK declaration `DraftConflictDecision.FromDraftTextDecision` added
-- SDK declaration `DraftConflictDecisionOfBinary` added
+- SDK declaration `DraftConflictDecisionOfContent` added
 - SDK declaration `DraftConflictDecisionOfDelete` added
 - SDK declaration `DraftConflictDecisionOfKeep` added
-- SDK declaration `DraftConflictDecisionOfText` added
+- SDK declaration `DraftContentDecision` added
 - SDK declaration `DraftDeleteDecision` added
 - SDK declaration `DraftKeepDecision` added
 - SDK declaration `DraftKeepDecisionKeep` added
 - SDK declaration `DraftKeepDecisionKeepGenerated` added
 - SDK declaration `DraftKeepDecisionKeepYours` added
-- SDK declaration `DraftTextDecision` added
+- SDK declaration `DraftResponse.ConflictCount` added
+- SDK declaration `DraftResponse.ConflictDecidedCount` added
+- SDK declaration `DraftResponse.CustomizedFileCount` added
+- SDK declaration `DraftResponse.VersionBumpRequired` added
+- SDK declaration `DraftResponse.VersionCorrect` added
+- SDK declaration `DraftResponse.VersionPrevious` added
+- SDK declaration `DraftStatusRunning` added
 - SDK declaration `DraftsFilesListParams` added
 - SDK declaration `DraftsFilesListParamsFilter` added
 - SDK declaration `DraftsFilesListParamsFilterConflicted` added
 - SDK declaration `DraftsFilesListParamsFilterCustomized` added
 - SDK declaration `DraftsFilesListParamsFilterHistory` added
 - SDK declaration `DraftsFilesService` added
+- SDK declaration `DraftsGetParams` added
+- SDK declaration `DraftsGetParamsInclude` added
+- SDK declaration `DraftsGetParamsIncludeChangelog` added
+- SDK declaration `DraftsGetParamsIncludeHistoryRecovery` added
 - SDK declaration `DraftsService.Files` added
+- SDK declaration `Encoding` added
+- SDK declaration `EncodingBase64` added
+- SDK declaration `EncodingUTF8` added
+- SDK declaration `FileChange` added
+- SDK declaration `FileChangeAdded` added
+- SDK declaration `FileChangeDeleted` added
+- SDK declaration `FileChangeEdited` added
+- SDK declaration `FileChangeModeChanged` added
+- SDK declaration `GenerationCoverage.GeneratedCount` added
+- SDK declaration `GenerationCoverage.OmittedCount` added
+- SDK declaration `GenerationCoverage.TotalCount` added
 - SDK declaration `GenerationsFilesListParams` added
 - SDK declaration `GenerationsFilesService` added
 - SDK declaration `GenerationsService.Files` added
+- SDK declaration `GitSha` added
+- SDK declaration `GitShaInput` added
 - SDK declaration `IdentityVerification.UnmarshalJSON` added
 - SDK declaration `IdentityVerification2` added
 - SDK declaration `InitialTargetFields` added
@@ -664,6 +926,7 @@
 - SDK declaration `OAuthServer2` added
 - SDK declaration `PackageBehavior.UnmarshalJSON` added
 - SDK declaration `PackageBehavior2` added
+- SDK declaration `PackageCheckStatusQueued` added
 - SDK declaration `ProjectConfig` added
 - SDK declaration `ProjectConfigPaginationValue` added
 - SDK declaration `ProjectConfigPaginationValueOfBool` added
@@ -693,6 +956,13 @@
 - SDK declaration `TargetConfigPaginationValueOfBool` added
 - SDK declaration `TargetConfigPaginationValueOfPaginationRule` added
 - SDK declaration `TargetConfigResponse.Naming` added
+- SDK declaration `TargetType` added
+- SDK declaration `TargetTypeCLI` added
+- SDK declaration `TargetTypeGoSDK` added
+- SDK declaration `TargetTypeMCP` added
+- SDK declaration `TargetTypePythonSDK` added
+- SDK declaration `TargetTypeTypescriptSDK` added
+- SDK declaration `TooManyRedirectsError` added
 - SDK declaration `WithoutEnvironmentCredentials` added
 ## 0.26.0 (2026-09-28) (149 breaking)
 

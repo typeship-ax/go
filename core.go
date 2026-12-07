@@ -11,6 +11,7 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"math"
@@ -591,7 +592,10 @@ func (c *core) do(ctx context.Context, req request, out any, opts ...RequestOpti
 				DurationMS: time.Since(started).Milliseconds(),
 				Err:        err,
 			})
-			if attempt < attempts && retryAllowed && ctx.Err() == nil {
+			// A redirect loop is not a network failure: retrying it would
+			// walk the same chain again.
+			var tooManyRedirects *TooManyRedirectsError
+			if attempt < attempts && retryAllowed && ctx.Err() == nil && !errors.As(err, &tooManyRedirects) {
 				if automaticKey {
 					original = &TransportError{Code: "transport_error", Method: req.Method, URL: redactURL(endpoint), Err: err}
 				}
@@ -1045,6 +1049,21 @@ func jsonShape(value any) (any, bool) {
 	return generic, true
 }
 
+// delimited joins a query slice into one delimited value (ids=1,2) for
+// parameters whose spec says explode: false. Other values pass through.
+func delimited(value any, separator string) any {
+	generic, ok := jsonShape(value)
+	items, isSlice := generic.([]any)
+	if !ok || !isSlice {
+		return value
+	}
+	parts := make([]string, 0, len(items))
+	for _, item := range items {
+		parts = append(parts, fmt.Sprint(item))
+	}
+	return strings.Join(parts, separator)
+}
+
 // encodeBody writes a request body. extra holds fields a streaming twin adds
 // to the body (stream: true), merged over the caller's.
 func encodeBody(body any, kind string, contentType string, encoding map[string]fieldEncoding, extra ...map[string]any) ([]byte, string, error) {
@@ -1307,7 +1326,7 @@ func withRedirectPolicy(client *http.Client) *http.Client {
 			return inner(req, via)
 		}
 		if len(via) >= 10 {
-			return fmt.Errorf("stopped after %d redirects", len(via))
+			return &TooManyRedirectsError{Hops: len(via), URL: redactURL(via[len(via)-1].URL.String())}
 		}
 		return nil
 	}

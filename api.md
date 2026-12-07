@@ -17,6 +17,8 @@ Create a Project
 Creates a Project from a URL or GitHub Spec.
 Automatic generation is enabled by default for a saved Project.
 
+This is a create shortcut: the inline `spec` and `targets`, including each Target's initial `deliveries`, create the Spec, Targets, and Deliveries in one request. Afterwards each is its own resource. The Project does not return or update them: change the Spec with `updateSpec`, Targets with `createTarget`, `updateTarget`, and `deleteTarget`, and Deliveries with `createDelivery`, `updateDelivery`, and `deleteDelivery`.
+
 Free includes one saved Project, all selected Targets, and the first 25 operations per Target, with regeneration, history, delivery pull requests, and previews. Pro supports additional Projects and all operations. One-shot generation does not use a Project slot.
 
 Safety: **write** · Authentication: **required**
@@ -305,7 +307,7 @@ Get a Spec Revision
 
 `GET /spec-revisions/{spec_revision_id}`
 
-Returns metadata for a saved Spec Revision with a Diagnostics summary. Pass `include=diagnostics` to add every Diagnostic, evaluated with the Spec's current patches and Diagnostic policy. Add `filter=blocking` to receive only the locations that fail the policy, which is what to fix when `diagnostic_summary.status` is blocked. List its source files and resolved document with listSpecRevisionFiles.
+Returns metadata for a saved Spec Revision with a Diagnostics summary. Pass `include=diagnostics` to add every Diagnostic, evaluated with the Spec's current patches and Diagnostic policy. Add `filter=blocking` to receive only the locations that fail the policy, which is what to fix when `diagnostic_summary.status` is `failed`. List its source files and resolved document with listSpecRevisionFiles.
 
 Safety: **read** · Authentication: **required**
 
@@ -365,12 +367,12 @@ Create a Target
 
 `POST /targets`
 
-Creates a Target with its own configuration, Deliveries, and release history. Multiple Targets can use the same generator.
+Creates a Target with its own configuration, Deliveries, and release history. Multiple Targets can use the same type.
 
 Safety: **write** · Authentication: **required**
 
 ```go
-result, err := client.Targets.Create(ctx, typeship.TargetCreateRequest{ProjectID: typeship.ProjectID("prj_4f8k2m7x9q1v6b3n"), Name: "Parcel CLI", Type: typeship.GeneratorKindCLI}, nil)
+result, err := client.Targets.Create(ctx, typeship.TargetCreateRequest{ProjectID: typeship.ProjectID("prj_4f8k2m7x9q1v6b3n"), Name: "Parcel CLI", Type: typeship.TargetTypeCLI}, nil)
 if err != nil {
 	return err
 }
@@ -794,18 +796,18 @@ if err := it.Err(); err != nil {
 Returns: `*Iter[Draft]` — auto-paginating (`for it.Next()` walks every page)
 Errors: `*BadRequestError` (400), `*UnauthorizedError` (401), `*ForbiddenError` (403), `*NotFoundError` (404), `*RateLimitError` (429), `*ServerError` (500)
 
-### `client.Drafts.Get(ctx, draftID)`
+### `client.Drafts.Get(ctx, draftID, params)`
 
 Get a Draft
 
 `GET /drafts/{draft_id}`
 
-Returns the Draft's status. An open Draft also reports its typed reason when action is required, next version and its source, compatibility and version assessment, blocking errors, checks, and conflict counts. The response carries an `ETag`; send it in `If-Match` when updating the Draft to avoid changing a newer version selection.
+Returns the Draft's status. An open Draft also reports its typed reason when action is required, next version and its source, compatibility and version assessment, blocking errors, checks, and conflict counts. Request the cumulative changelog with `include=changelog`, and the recovery inputs for a rewritten default branch with `include=history_recovery`. The response carries an `ETag`; send it in `If-Match` when updating the Draft to avoid changing a newer version selection.
 
 Safety: **read** · Authentication: **required**
 
 ```go
-result, err := client.Drafts.Get(ctx, "drf_3q7m1v8k2p5d9h4c")
+result, err := client.Drafts.Get(ctx, "drf_3q7m1v8k2p5d9h4c", nil)
 if err != nil {
 	return err
 }
@@ -815,9 +817,10 @@ fmt.Println(result)
 | Parameter | In | Type | Required | Description |
 | --- | --- | --- | --- | --- |
 | `draftID` | path | `string` | yes | — |
+| `params.Include` | query | `[]DraftsGetParamsInclude` | no | Add related data to the response, comma-separated. changelog adds changes.changelog. history_recovery adds history_recovery, the inputs for recoverDraft. |
 
 Returns: `(*DraftResponse, error)`
-Errors: `*UnauthorizedError` (401), `*ForbiddenError` (403), `*NotFoundError` (404), `*RateLimitError` (429), `*ServerError` (500)
+Errors: `*BadRequestError` (400), `*UnauthorizedError` (401), `*ForbiddenError` (403), `*NotFoundError` (404), `*RateLimitError` (429), `*ServerError` (500)
 
 ### `client.Drafts.Update(ctx, draftID, body, params)`
 
@@ -859,14 +862,14 @@ Resolve Draft conflicts
 
 `POST /drafts/{draft_id}/resolve`
 
-Resolves conflicts on the Draft's head_sha: keep yours or generated, or supply final content as text or, for binary files, base64. Choosing generated for a customized path replaces it with the generated file, or deletes a Draft-only file.
+Resolves conflicts on the Draft's head_sha: keep yours or generated, or supply final content as text or, with encoding base64, as binary bytes. Choosing generated for a customized path replaces it with the generated file, or deletes a Draft-only file.
 
-Conflict decisions are saved together and can be replaced until applied. Choosing generated for customized paths commits those changes together on the Draft branch. Returns the Draft. When every conflict has a decision, `conflicts.decided` equals `conflicts.total` and Typeship continues the Draft and runs checks. Paths that already match the Draft change nothing.
+Conflict decisions are saved together and can be replaced until applied. Choosing generated for customized paths commits those changes together on the Draft branch. Returns the Draft. When every conflict has a decision, `conflict_decided_count` equals `conflict_count` and Typeship continues the Draft and runs checks. Paths that already match the Draft change nothing.
 
 Safety: **write** · Authentication: **required**
 
 ```go
-result, err := client.Drafts.Resolve(ctx, "drf_3q7m1v8k2p5d9h4c", typeship.DraftResolveRequest{ExpectedHeadSha: "0123456789abcdef0123456789abcdef01234567"})
+result, err := client.Drafts.Resolve(ctx, "drf_3q7m1v8k2p5d9h4c", typeship.DraftResolveRequest{ExpectedHeadSha: typeship.GitShaInput("0123456789abcdef0123456789abcdef01234567")})
 if err != nil {
 	return err
 }
@@ -888,12 +891,12 @@ Recover a Draft's history
 
 `POST /drafts/{draft_id}/recover`
 
-When the Draft has status `action_required` and reason `history_rewritten`, review affected files with `listDraftFiles` and `filter=history`, then approve with the Draft's `history_recovery` revisions. Approval saves the recovery without changing Git and returns the Draft; the next generation rebuilds it from the rewritten default branch. The previous Draft branch stays available, and overlapping code comes back as conflicts to resolve. A rewritten Draft branch alone needs no approval.
+When the Draft has status `action_required` and reason `history_rewritten`, review affected files with `listDraftFiles` and `filter=history`, then approve with the revisions in the Draft's `history_recovery`, which `getDraft` returns with `include=history_recovery`. Approval saves the recovery without changing Git and returns the Draft; the next generation rebuilds it from the rewritten default branch. The previous Draft branch stays available, and overlapping code comes back as conflicts to resolve. A rewritten Draft branch alone needs no approval.
 
 Safety: **write** · Authentication: **required**
 
 ```go
-result, err := client.Drafts.Recover(ctx, "drf_3q7m1v8k2p5d9h4c", typeship.DraftRecoverRequest{ExpectedDefaultSha: "89abcdef0123456789abcdef0123456789abcdef", ExpectedHeadSha: typeship.Ptr("0123456789abcdef0123456789abcdef01234567")})
+result, err := client.Drafts.Recover(ctx, "drf_3q7m1v8k2p5d9h4c", typeship.DraftRecoverRequest{ExpectedDefaultSha: typeship.GitShaInput("89abcdef0123456789abcdef0123456789abcdef"), ExpectedHeadSha: typeship.Ptr(typeship.GitShaInput("0123456789abcdef0123456789abcdef01234567"))})
 if err != nil {
 	return err
 }
@@ -919,7 +922,7 @@ List a Draft's files
 
 Lists the Draft's files that differ from the last merged package or need a conflict decision, ordered by path, without file content. Each conflict names its kind, the saved decision, and the sides you can read with getFile. With `filter=history`, lists files affected by a default-branch history rewrite; the list is empty when none is pending.
 
-Returns `409 resource_changed` while Typeship is carrying the Draft's latest commit forward (status working), or when the Draft changes between pages.
+Returns `409 resource_changed` while Typeship is carrying the Draft's latest commit forward (status running), or when the Draft changes between pages.
 
 Safety: **read** · Authentication: **required**
 
@@ -1074,7 +1077,7 @@ An anonymous URL request without source headers may return `claim.url`. Sign in 
 Safety: **write** · Authentication: **optional**
 
 ```go
-result, err := client.Packages.Generate(ctx, typeship.GenerateRequest{Spec: typeship.SpecInputOfURL(typeship.URLSpecInput{URL: "https://typeship.dev/examples/petstore/openapi.yaml"}), Target: typeship.GenerateRequestTarget{Type: typeship.GeneratorKindCLI}}, nil)
+result, err := client.Packages.Generate(ctx, typeship.GenerateRequest{Spec: typeship.SpecInputOfURL(typeship.URLSpecInput{URL: "https://typeship.dev/examples/petstore/openapi.yaml"}), Target: typeship.GenerateRequestTarget{Type: typeship.TargetTypeCLI}}, nil)
 if err != nil {
 	return err
 }
