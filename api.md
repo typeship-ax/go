@@ -22,7 +22,7 @@ Free includes one saved Project, all selected Targets, and the first 25 operatio
 Safety: **write** · Authentication: **required**
 
 ```go
-result, err := client.Projects.Create(ctx, typeship.CreateProjectRequest{Name: "Parcel API", Spec: typeship.SpecFields{}}, nil)
+result, err := client.Projects.Create(ctx, typeship.CreateProjectRequest{Name: "Parcel API", Spec: typeship.SpecFields{Source: typeship.SpecSourceInputOfURL(typeship.URLSpecSourceInput{Type: "url", URL: typeship.URLSpecSourceSettingsInput{URL: "https://api.parcel.example/openapi.json"}})}}, nil)
 if err != nil {
 	return err
 }
@@ -224,7 +224,7 @@ See [conditional writes](https://typeship.dev/docs/typeship-api#conditional-writ
 Safety: **write** · Authentication: **required**
 
 ```go
-result, err := client.Specs.Update(ctx, "spec_2p8m4q7k1v9d6h3c", typeship.SpecUpdateRequest{}, nil)
+result, err := client.Specs.Update(ctx, "spec_2p8m4q7k1v9d6h3c", typeship.SpecUpdateRequest{Source: typeship.Ptr(typeship.SpecSourceInputOfURL(typeship.URLSpecSourceInput{Type: "url", URL: typeship.URLSpecSourceSettingsInput{URL: "https://api.parcel.example/openapi.json"}}))}, nil)
 if err != nil {
 	return err
 }
@@ -266,7 +266,7 @@ fmt.Println(result)
 | `params.IdempotencyKey` | header | `*string` | no | Identifies one logical write for 24 hours. The key is scoped to the authenticated organization and operation; generation without an organization uses a hashed network identity. Retrying the same method, path, query, If-Match header, and JSON body replays the original response. Reusing the key with changed intent returns 409. After expiry the key starts a new write. |
 
 Returns: `(*Spec, error)`
-Errors: `*BadRequestError` (400), `*UnauthorizedError` (401), `*ForbiddenError` (403), `*NotFoundError` (404), `*ConflictError` (409), `*UnprocessableEntityError` (422), `*RateLimitError` (429), `*ServerError` (500), `*ServerError` (502)
+Errors: `*BadRequestError` (400), `*UnauthorizedError` (401), `*ForbiddenError` (403), `*NotFoundError` (404), `*ConflictError` (409), `*PayloadTooLargeError` (413), `*UnprocessableEntityError` (422), `*RateLimitError` (429), `*ServerError` (500), `*ServerError` (502)
 
 ## specRevisions
 
@@ -1074,7 +1074,7 @@ An anonymous URL request without source headers may return `claim.url`. Sign in 
 Safety: **write** · Authentication: **optional**
 
 ```go
-result, err := client.Packages.Generate(ctx, typeship.GenerateRequest{Target: typeship.GenerateRequestTarget{Type: typeship.GeneratorKindCLI}}, nil)
+result, err := client.Packages.Generate(ctx, typeship.GenerateRequest{Spec: typeship.SpecInputOfURL(typeship.URLSpecInput{URL: "https://typeship.dev/examples/petstore/openapi.yaml"}), Target: typeship.GenerateRequestTarget{Type: typeship.GeneratorKindCLI}}, nil)
 if err != nil {
 	return err
 }
