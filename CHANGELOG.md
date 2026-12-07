@@ -4,7 +4,7 @@
 
 
 
-## 0.27.0 (2026-12-07) (67 breaking)
+## 0.27.0 (2026-12-07) (95 breaking)
 
 ### Added
 - `specRevisions.files.list()`: GET `/spec-revisions/{spec_revision_id}/files`
@@ -20,13 +20,18 @@
 - `projects.create()`
   - **breaking** `body-field-type-changed`: request body.targets\[\].config.cli.update\_notice removed \(was boolean\)
   - `body-field-type-changed`: request body.targets\[\].config.cli.unit\_tests added: boolean \(optional\)
+  - **breaking** `body-field-type-changed`: request body.targets\[\].config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolver
   - `body-field-type-changed`: request body.targets\[\].config.retries.idempotency\_header added: string \(optional\)
   - `body-field-type-changed`: request body.targets\[\].config.naming added: NamingConfig \(optional\)
   - **breaking** `body-field-type-changed`: request body.targets\[\].type enum value removed: "go\_cli"
+  - **breaking** `body-field-type-changed`: request body.config.auth.credential\_variables.\* type changed: \{ username: string; password: string; \} -&gt; BasicCredentialVariables
   - **breaking** `body-field-type-changed`: request body.config.cli.update\_notice removed \(was boolean\)
+  - **breaking** `body-field-type-changed`: request body.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolver
   - `body-field-type-changed`: request body.config.retries.idempotency\_header added: string \(optional\)
   - `body-field-type-changed`: request body.config.naming added: NamingConfig \(optional\)
+  - **breaking** `return-type-changed`: response.config.auth.credential\_variables.\* type changed: \{ username: string; password: string; \} -&gt; BasicCredentialVariablesResponse
   - **breaking** `return-type-changed`: response.config.cli.update\_notice removed \(was boolean\)
+  - **breaking** `return-type-changed`: response.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolverResponse
   - `return-type-changed`: response.config.retries.idempotency\_header added: string \(optional\)
   - `return-type-changed`: response.config.naming added: NamingConfigResponse \(optional\)
   - `error-schema-changed`: error 400.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
@@ -38,7 +43,9 @@
   - `error-schema-changed`: error 429.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
 - `projects.list()`
+  - **breaking** `return-type-changed`: response.data\[\].config.auth.credential\_variables.\* type changed: \{ username: string; password: string; \} -&gt; BasicCredentialVariablesResponse
   - **breaking** `return-type-changed`: response.data\[\].config.cli.update\_notice removed \(was boolean\)
+  - **breaking** `return-type-changed`: response.data\[\].config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolverResponse
   - `return-type-changed`: response.data\[\].config.retries.idempotency\_header added: string \(optional\)
   - `return-type-changed`: response.data\[\].config.naming added: NamingConfigResponse \(optional\)
   - `error-schema-changed`: error 400.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
@@ -47,7 +54,9 @@
   - `error-schema-changed`: error 429.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
 - `projects.get()`
+  - **breaking** `return-type-changed`: response.config.auth.credential\_variables.\* type changed: \{ username: string; password: string; \} -&gt; BasicCredentialVariablesResponse
   - **breaking** `return-type-changed`: response.config.cli.update\_notice removed \(was boolean\)
+  - **breaking** `return-type-changed`: response.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolverResponse
   - `return-type-changed`: response.config.retries.idempotency\_header added: string \(optional\)
   - `return-type-changed`: response.config.naming added: NamingConfigResponse \(optional\)
   - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
@@ -56,10 +65,14 @@
   - `error-schema-changed`: error 429.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
 - `projects.update()`
+  - **breaking** `body-field-type-changed`: request body.config.auth.credential\_variables.\* type changed: \{ username: string; password: string; \} -&gt; BasicCredentialVariables
   - **breaking** `body-field-type-changed`: request body.config.cli.update\_notice removed \(was boolean\)
+  - **breaking** `body-field-type-changed`: request body.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolver
   - `body-field-type-changed`: request body.config.retries.idempotency\_header added: string \(optional\)
   - `body-field-type-changed`: request body.config.naming added: NamingConfig \(optional\)
+  - **breaking** `return-type-changed`: response.config.auth.credential\_variables.\* type changed: \{ username: string; password: string; \} -&gt; BasicCredentialVariablesResponse
   - **breaking** `return-type-changed`: response.config.cli.update\_notice removed \(was boolean\)
+  - **breaking** `return-type-changed`: response.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolverResponse
   - `return-type-changed`: response.config.retries.idempotency\_header added: string \(optional\)
   - `return-type-changed`: response.config.naming added: NamingConfigResponse \(optional\)
   - `error-schema-changed`: error 400.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
@@ -143,10 +156,12 @@
   - **breaking** `body-field-type-changed`: request body.type enum value removed: "go\_cli"
   - **breaking** `body-field-type-changed`: request body.config.cli.update\_notice removed \(was boolean\)
   - `body-field-type-changed`: request body.config.cli.unit\_tests added: boolean \(optional\)
+  - **breaking** `body-field-type-changed`: request body.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolver
   - `body-field-type-changed`: request body.config.retries.idempotency\_header added: string \(optional\)
   - `body-field-type-changed`: request body.config.naming added: NamingConfig \(optional\)
   - **breaking** `return-type-changed`: response.config.cli.update\_notice removed \(was boolean\)
   - `return-type-changed`: response.config.cli.unit\_tests added: boolean \(optional\)
+  - **breaking** `return-type-changed`: response.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolverResponse
   - `return-type-changed`: response.config.retries.idempotency\_header added: string \(optional\)
   - `return-type-changed`: response.config.naming added: NamingConfigResponse \(optional\)
   - **breaking** `return-type-changed`: response.dependency removed \(was TargetDependency \| null\)
@@ -163,6 +178,7 @@
 - `targets.list()`
   - **breaking** `return-type-changed`: response.data\[\].config.cli.update\_notice removed \(was boolean\)
   - `return-type-changed`: response.data\[\].config.cli.unit\_tests added: boolean \(optional\)
+  - **breaking** `return-type-changed`: response.data\[\].config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolverResponse
   - `return-type-changed`: response.data\[\].config.retries.idempotency\_header added: string \(optional\)
   - `return-type-changed`: response.data\[\].config.naming added: NamingConfigResponse \(optional\)
   - **breaking** `return-type-changed`: response.data\[\].dependency removed \(was TargetDependency \| null\)
@@ -176,6 +192,7 @@
 - `targets.get()`
   - **breaking** `return-type-changed`: response.config.cli.update\_notice removed \(was boolean\)
   - `return-type-changed`: response.config.cli.unit\_tests added: boolean \(optional\)
+  - **breaking** `return-type-changed`: response.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolverResponse
   - `return-type-changed`: response.config.retries.idempotency\_header added: string \(optional\)
   - `return-type-changed`: response.config.naming added: NamingConfigResponse \(optional\)
   - **breaking** `return-type-changed`: response.dependency removed \(was TargetDependency \| null\)
@@ -188,10 +205,12 @@
 - `targets.update()`
   - **breaking** `body-field-type-changed`: request body.config.cli.update\_notice removed \(was boolean\)
   - `body-field-type-changed`: request body.config.cli.unit\_tests added: boolean \(optional\)
+  - **breaking** `body-field-type-changed`: request body.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolver
   - `body-field-type-changed`: request body.config.retries.idempotency\_header added: string \(optional\)
   - `body-field-type-changed`: request body.config.naming added: NamingConfig \(optional\)
   - **breaking** `return-type-changed`: response.config.cli.update\_notice removed \(was boolean\)
   - `return-type-changed`: response.config.cli.unit\_tests added: boolean \(optional\)
+  - **breaking** `return-type-changed`: response.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolverResponse
   - `return-type-changed`: response.config.retries.idempotency\_header added: string \(optional\)
   - `return-type-changed`: response.config.naming added: NamingConfigResponse \(optional\)
   - **breaking** `return-type-changed`: response.dependency removed \(was TargetDependency \| null\)
@@ -315,6 +334,14 @@
   - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 502.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
 - `drafts.resolve()`
+  - **breaking** `body-field-type-changed`: request body.resolutions\[\] type changed: \{ path: string; /\*\* Keep that version of the file exactly... -&gt; DraftKeepDecision
+  - **breaking** `body-field-type-changed`: request body.resolutions\[\].content removed \(was null\)
+  - **breaking** `body-field-type-changed`: request body.resolutions\[\].content\_base64 added: string \(required\)
+  - **breaking** `body-field-type-changed`: request body.resolutions\[\].mode added: GitFileMode \(required\)
+  - **breaking** `body-field-type-changed`: request body.resolutions\[\].content\_base64 removed \(was string\)
+  - **breaking** `body-field-type-changed`: request body.resolutions\[\].mode removed \(was GitFileMode\)
+  - **breaking** `body-field-type-changed`: request body.resolutions\[\].content added: null \(required\)
+  - **breaking** `body-field-type-changed`: request body.resolutions\[\] type changed: \{ path: string; keep: "content"; /\*\* Final file text, sto... -&gt; DraftTextDecision
   - `return-type-changed`: response.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 400.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
@@ -366,10 +393,13 @@
   - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
 - `packages.generate()`
   - **breaking** `body-field-type-changed`: request body.target.type enum value removed: "go\_cli"
+  - **breaking** `body-field-type-changed`: request body.config.auth.credential\_variables.\* type changed: \{ username: string; password: string; \} -&gt; BasicCredentialVariables
   - **breaking** `body-field-type-changed`: request body.config.cli.update\_notice removed \(was boolean\)
+  - **breaking** `body-field-type-changed`: request body.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolver
   - `body-field-type-changed`: request body.config.retries.idempotency\_header added: string \(optional\)
   - `body-field-type-changed`: request body.config.naming added: NamingConfig \(optional\)
   - **breaking** `body-field-removed`: request body.go\_sdk removed \(was GoSdkDescriptor\)
+  - `documentation-changed`: summary or description changed
   - `error-schema-changed`: error 400.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 403.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
@@ -380,11 +410,13 @@
   - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error default.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
 - `packages.download()`
+  - `documentation-changed`: summary or description changed
   - `error-schema-changed`: error 400.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 404.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 429.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
 - `organization.get()`
+  - `documentation-changed`: summary or description changed
   - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 403.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 429.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
@@ -419,9 +451,15 @@
 - SDK declaration `AuthenticationConfig.OauthApplication` changed
 - SDK declaration `AuthenticationConfig.OauthApplications` changed
 - SDK declaration `AuthenticationConfig.OauthServer` changed
+- **Breaking:** SDK declaration `AuthenticationConfigCredentialVariablesValue.AsAuthenticationConfigCredentialVariablesValueVariant2` removed
+- **Breaking:** SDK declaration `AuthenticationConfigCredentialVariablesValue.FromAuthenticationConfigCredentialVariablesValueVariant2` removed
+- **Breaking:** SDK declaration `AuthenticationConfigCredentialVariablesValueVariant2` removed
 - **Breaking:** SDK declaration `AuthenticationConfigParams` removed
 - **Breaking:** SDK declaration `AuthenticationConfigParamsCredentialVariablesValue` removed
 - **Breaking:** SDK declaration `AuthenticationConfigParamsCredentialVariablesValueVariant2` removed
+- **Breaking:** SDK declaration `AuthenticationConfigResponseCredentialVariablesValue.AsAuthenticationConfigResponseCredentialVariablesValueVariant2` removed
+- **Breaking:** SDK declaration `AuthenticationConfigResponseCredentialVariablesValue.FromAuthenticationConfigResponseCredentialVariablesValueVariant2` removed
+- **Breaking:** SDK declaration `AuthenticationConfigResponseCredentialVariablesValueVariant2` removed
 - SDK declaration `AuthenticationEnvironment.Audience` changed
 - SDK declaration `AuthenticationEnvironment.OauthApplication` changed
 - SDK declaration `AuthenticationEnvironment.Resource` changed
@@ -443,6 +481,21 @@
 - SDK declaration `CreateProjectRequest.Config` changed
 - SDK declaration `CreateProjectRequest.Spec` changed
 - SDK declaration `CreateProjectRequest.Targets` changed
+- **Breaking:** SDK declaration `DraftConflictDecision.AsDraftConflictDecisionVariant1` removed
+- **Breaking:** SDK declaration `DraftConflictDecision.AsDraftConflictDecisionVariant2` removed
+- **Breaking:** SDK declaration `DraftConflictDecision.AsDraftConflictDecisionVariant3` removed
+- **Breaking:** SDK declaration `DraftConflictDecision.AsDraftConflictDecisionVariant4` removed
+- **Breaking:** SDK declaration `DraftConflictDecision.FromDraftConflictDecisionVariant1` removed
+- **Breaking:** SDK declaration `DraftConflictDecision.FromDraftConflictDecisionVariant2` removed
+- **Breaking:** SDK declaration `DraftConflictDecision.FromDraftConflictDecisionVariant3` removed
+- **Breaking:** SDK declaration `DraftConflictDecision.FromDraftConflictDecisionVariant4` removed
+- **Breaking:** SDK declaration `DraftConflictDecisionVariant1` removed
+- **Breaking:** SDK declaration `DraftConflictDecisionVariant1Keep` removed
+- **Breaking:** SDK declaration `DraftConflictDecisionVariant1KeepGenerated` removed
+- **Breaking:** SDK declaration `DraftConflictDecisionVariant1KeepYours` removed
+- **Breaking:** SDK declaration `DraftConflictDecisionVariant2` removed
+- **Breaking:** SDK declaration `DraftConflictDecisionVariant3` removed
+- **Breaking:** SDK declaration `DraftConflictDecisionVariant4` removed
 - **Breaking:** SDK declaration `DraftsListFilesParams` removed
 - **Breaking:** SDK declaration `DraftsListFilesParamsFilter` removed
 - **Breaking:** SDK declaration `DraftsListFilesParamsFilterConflicted` removed
@@ -477,6 +530,12 @@
 - **Breaking:** SDK declaration `MCPBehaviorParamsAccess` removed
 - **Breaking:** SDK declaration `MCPBehaviorParamsReferenceResolversValueValue` removed
 - **Breaking:** SDK declaration `MCPBehaviorParamsReferenceResolversValueValueVariant2` removed
+- **Breaking:** SDK declaration `MCPBehaviorReferenceResolversValueValue.AsMCPBehaviorReferenceResolversValueValueVariant2` removed
+- **Breaking:** SDK declaration `MCPBehaviorReferenceResolversValueValue.FromMCPBehaviorReferenceResolversValueValueVariant2` removed
+- **Breaking:** SDK declaration `MCPBehaviorReferenceResolversValueValueVariant2` removed
+- **Breaking:** SDK declaration `MCPBehaviorResponseReferenceResolversValueValue.AsMCPBehaviorResponseReferenceResolversValueValueVariant2` removed
+- **Breaking:** SDK declaration `MCPBehaviorResponseReferenceResolversValueValue.FromMCPBehaviorResponseReferenceResolversValueValueVariant2` removed
+- **Breaking:** SDK declaration `MCPBehaviorResponseReferenceResolversValueValueVariant2` removed
 - SDK declaration `OAuthApplication.ClientAuthMethod` changed
 - SDK declaration `OAuthApplication.LoginMethod` changed
 - SDK declaration `OAuthApplication.OrganizationParameter` changed
@@ -522,13 +581,18 @@
 - SDK declaration `AuthenticationConfig.UnmarshalJSON` added
 - SDK declaration `AuthenticationConfig2` added
 - SDK declaration `AuthenticationConfig2CredentialVariablesValue` added
+- SDK declaration `AuthenticationConfig2CredentialVariablesValueOfBasicCredentialVariables` added
 - SDK declaration `AuthenticationConfig2CredentialVariablesValueOfString` added
-- SDK declaration `AuthenticationConfig2CredentialVariablesValueOfVariant2` added
-- SDK declaration `AuthenticationConfig2CredentialVariablesValueVariant2` added
+- SDK declaration `AuthenticationConfigCredentialVariablesValue.AsBasicCredentialVariables` added
+- SDK declaration `AuthenticationConfigCredentialVariablesValue.FromBasicCredentialVariables` added
+- SDK declaration `AuthenticationConfigCredentialVariablesValueOfBasicCredentialVariables` added
 - SDK declaration `AuthenticationConfigCredentialVariablesValueOfString` added
-- SDK declaration `AuthenticationConfigCredentialVariablesValueOfVariant2` added
+- SDK declaration `AuthenticationConfigResponseCredentialVariablesValue.AsBasicCredentialVariablesResponse` added
+- SDK declaration `AuthenticationConfigResponseCredentialVariablesValue.FromBasicCredentialVariablesResponse` added
 - SDK declaration `AuthenticationEnvironment.UnmarshalJSON` added
 - SDK declaration `AuthenticationEnvironment2` added
+- SDK declaration `BasicCredentialVariables` added
+- SDK declaration `BasicCredentialVariablesResponse` added
 - SDK declaration `CLIBehavior.UnmarshalJSON` added
 - SDK declaration `CLIBehavior2` added
 - SDK declaration `Config.Naming` added
@@ -538,10 +602,25 @@
 - SDK declaration `DeliveryCreateRequestOfRepository` added
 - SDK declaration `DeliveryInputOfHostedMCP` added
 - SDK declaration `DeliveryInputOfRepository` added
-- SDK declaration `DraftConflictDecisionOfVariant1` added
-- SDK declaration `DraftConflictDecisionOfVariant2` added
-- SDK declaration `DraftConflictDecisionOfVariant3` added
-- SDK declaration `DraftConflictDecisionOfVariant4` added
+- SDK declaration `DraftBinaryDecision` added
+- SDK declaration `DraftConflictDecision.AsDraftBinaryDecision` added
+- SDK declaration `DraftConflictDecision.AsDraftDeleteDecision` added
+- SDK declaration `DraftConflictDecision.AsDraftKeepDecision` added
+- SDK declaration `DraftConflictDecision.AsDraftTextDecision` added
+- SDK declaration `DraftConflictDecision.FromDraftBinaryDecision` added
+- SDK declaration `DraftConflictDecision.FromDraftDeleteDecision` added
+- SDK declaration `DraftConflictDecision.FromDraftKeepDecision` added
+- SDK declaration `DraftConflictDecision.FromDraftTextDecision` added
+- SDK declaration `DraftConflictDecisionOfBinary` added
+- SDK declaration `DraftConflictDecisionOfDelete` added
+- SDK declaration `DraftConflictDecisionOfKeep` added
+- SDK declaration `DraftConflictDecisionOfText` added
+- SDK declaration `DraftDeleteDecision` added
+- SDK declaration `DraftKeepDecision` added
+- SDK declaration `DraftKeepDecisionKeep` added
+- SDK declaration `DraftKeepDecisionKeepGenerated` added
+- SDK declaration `DraftKeepDecisionKeepYours` added
+- SDK declaration `DraftTextDecision` added
 - SDK declaration `DraftsFilesListParams` added
 - SDK declaration `DraftsFilesListParamsFilter` added
 - SDK declaration `DraftsFilesListParamsFilterConflicted` added
@@ -564,10 +643,13 @@
 - SDK declaration `MCPBehavior2Access` added
 - SDK declaration `MCPBehavior2ReferenceResolversValueValue` added
 - SDK declaration `MCPBehavior2ReferenceResolversValueValueOfBool` added
-- SDK declaration `MCPBehavior2ReferenceResolversValueValueOfVariant2` added
-- SDK declaration `MCPBehavior2ReferenceResolversValueValueVariant2` added
+- SDK declaration `MCPBehavior2ReferenceResolversValueValueOfReferenceResolver` added
+- SDK declaration `MCPBehaviorReferenceResolversValueValue.AsReferenceResolver` added
+- SDK declaration `MCPBehaviorReferenceResolversValueValue.FromReferenceResolver` added
 - SDK declaration `MCPBehaviorReferenceResolversValueValueOfBool` added
-- SDK declaration `MCPBehaviorReferenceResolversValueValueOfVariant2` added
+- SDK declaration `MCPBehaviorReferenceResolversValueValueOfReferenceResolver` added
+- SDK declaration `MCPBehaviorResponseReferenceResolversValueValue.AsReferenceResolverResponse` added
+- SDK declaration `MCPBehaviorResponseReferenceResolversValueValue.FromReferenceResolverResponse` added
 - SDK declaration `NamingConfig` added
 - SDK declaration `NamingConfigResponse` added
 - SDK declaration `OAuthApplication.UnmarshalJSON` added
@@ -583,6 +665,8 @@
 - SDK declaration `ProjectConfigResponse.Naming` added
 - SDK declaration `ReadmeBehavior.UnmarshalJSON` added
 - SDK declaration `ReadmeBehavior2` added
+- SDK declaration `ReferenceResolver` added
+- SDK declaration `ReferenceResolverResponse` added
 - SDK declaration `RetryTuning.IdempotencyHeader` added
 - SDK declaration `RetryTuningResponse.IdempotencyHeader` added
 - SDK declaration `SpecFields` added
