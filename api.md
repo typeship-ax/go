@@ -38,7 +38,7 @@ fmt.Println(result)
 Body: `CreateProjectRequest` (required)
 
 Returns: `(*ProjectResponse, error)`
-Errors: `*BadRequestError` (400), `*UnauthorizedError` (401), `*PaymentRequiredError` (402), `*ForbiddenError` (403), `*ConflictError` (409), `*UnprocessableEntityError` (422), `*RateLimitError` (429), `*ServerError` (500)
+Errors: `*BadRequestError` (400), `*UnauthorizedError` (401), `*PaymentRequiredError` (402), `*ForbiddenError` (403), `*ConflictError` (409), `*PayloadTooLargeError` (413), `*UnprocessableEntityError` (422), `*RateLimitError` (429), `*ServerError` (500)
 
 ### `client.Projects.List(ctx, params)`
 
@@ -242,7 +242,7 @@ fmt.Println(result)
 Body: `SpecUpdateRequest` (required)
 
 Returns: `(*Spec, error)`
-Errors: `*BadRequestError` (400), `*UnauthorizedError` (401), `*ForbiddenError` (403), `*NotFoundError` (404), `*ConflictError` (409), `*PreconditionFailedError` (412), `*UnprocessableEntityError` (422), `*RateLimitError` (429), `*ServerError` (500), `*ServerError` (502)
+Errors: `*BadRequestError` (400), `*UnauthorizedError` (401), `*ForbiddenError` (403), `*NotFoundError` (404), `*ConflictError` (409), `*PreconditionFailedError` (412), `*PayloadTooLargeError` (413), `*UnprocessableEntityError` (422), `*RateLimitError` (429), `*ServerError` (500), `*ServerError` (502)
 
 ### `client.Specs.Refresh(ctx, specID, params)`
 
@@ -1210,7 +1210,7 @@ Revokes a key immediately. The key stays listed with `status: revoked`. Repeatin
 With OAuth, members can revoke their own keys; organization admins can revoke any key. Organization API keys can revoke any key in their organization.
 See [conditional writes](https://typeship.dev/docs/typeship-api#conditional-writes) for ETag and If-Match.
 
-Safety: **write** · Authentication: **required**
+Safety: **destructive** · Authentication: **required**
 
 ```go
 result, err := client.APIKeys.Revoke(ctx, "apikey_2nY8mR6pQ4vK9cH3", nil)
