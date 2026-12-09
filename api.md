@@ -24,7 +24,7 @@ Free includes one saved Project, all selected Targets, and the first 25 operatio
 Safety: **write** · Authentication: **required**
 
 ```go
-result, err := client.Projects.Create(ctx, typeship.CreateProjectRequest{Name: "Parcel API", Spec: typeship.SpecFields{Source: typeship.SpecSourceInputOfURL(typeship.URLSpecSourceInput{Type: "url", URL: typeship.URLSpecSourceSettingsInput{URL: "https://api.parcel.example/openapi.json"}})}}, nil)
+result, err := client.Projects.Create(ctx, typeship.CreateProjectRequest{Name: "Parcel API", Spec: typeship.SpecFields{Source: typeship.SpecSourceInputOfURL(typeship.URLSpecSourceInput{Type: "url", URL: typeship.URLSpecSourceSettingsInput{URL: "https://api.parcel.example/openapi.json"}})}, Targets: []typeship.InitialTargetFields{typeship.InitialTargetFields{Name: "Parcel CLI", Type: typeship.TargetTypeCLI, Deliveries: []typeship.DeliveryInput{typeship.DeliveryInputOfRepository(typeship.RepositoryDeliveryInput{Type: "repository", Repository: typeship.RepositoryDeliverySettingsInput{Provider: typeship.RepositoryProviderGithub, Identifier: typeship.RepositoryIdentifier("parcel-example/parcel-client"), ModulePath: typeship.Ptr("github.com/parcel-example/parcel-client"), PublishOnMerge: typeship.Ptr(false)}})}}}}, nil)
 if err != nil {
 	return err
 }
@@ -49,12 +49,11 @@ List Projects
 Safety: **read** · Authentication: **required**
 
 ```go
-it := client.Projects.List(ctx, nil)
-for it.Next() {
-	fmt.Println(it.Value())
-}
-if err := it.Err(); err != nil {
-	return err
+for item, err := range client.Projects.List(ctx, nil).All() {
+	if err != nil {
+		return err
+	}
+	fmt.Println(item)
 }
 ```
 
@@ -63,7 +62,7 @@ if err := it.Err(); err != nil {
 | `params.Limit` | query | `*int64` | no | Maximum number of resources to return. Omit for 20; otherwise supply base-10 digits representing an integer from 1 to 100. Empty, malformed, or out-of-range values return 400 input_invalid. List query parameters must appear only once; repeated or unrecognized parameters return 400 query_param_invalid. |
 | `params.Cursor` | query | `*string` | no | Opaque cursor from the preceding page's next_cursor. Valid only for the same organization, operation, filters, and ordering that issued it. Omit to start at the first page. Empty or malformed cursors, and cursors issued for different filters, return 400 cursor_invalid; start again from the first page. Repeated cursors return 400 query_param_invalid. The page limit may change between requests. |
 
-Returns: `*Iter[Project]` — auto-paginating (`for it.Next()` walks every page)
+Returns: `*Iter[Project]` — auto-paginating (`for item, err := range ....All()` walks every page)
 Errors: `*BadRequestError` (400), `*UnauthorizedError` (401), `*ForbiddenError` (403), `*RateLimitError` (429), `*ServerError` (500)
 
 ### `client.Projects.Get(ctx, projectID)`
@@ -196,12 +195,11 @@ Lists the organization's Specs, newest first. Each Project has one Spec.
 Safety: **read** · Authentication: **required**
 
 ```go
-it := client.Specs.List(ctx, nil)
-for it.Next() {
-	fmt.Println(it.Value())
-}
-if err := it.Err(); err != nil {
-	return err
+for item, err := range client.Specs.List(ctx, nil).All() {
+	if err != nil {
+		return err
+	}
+	fmt.Println(item)
 }
 ```
 
@@ -211,7 +209,7 @@ if err := it.Err(); err != nil {
 | `params.Cursor` | query | `*string` | no | Opaque cursor from the preceding page's next_cursor. Valid only for the same organization, operation, filters, and ordering that issued it. Omit to start at the first page. Empty or malformed cursors, and cursors issued for different filters, return 400 cursor_invalid; start again from the first page. Repeated cursors return 400 query_param_invalid. The page limit may change between requests. |
 | `params.ProjectID` | query | `*ProjectID` | no | Only the Spec of this Project. |
 
-Returns: `*Iter[Spec]` — auto-paginating (`for it.Next()` walks every page)
+Returns: `*Iter[Spec]` — auto-paginating (`for item, err := range ....All()` walks every page)
 Errors: `*BadRequestError` (400), `*UnauthorizedError` (401), `*ForbiddenError` (403), `*NotFoundError` (404), `*RateLimitError` (429), `*ServerError` (500)
 
 ### `client.Specs.Get(ctx, specID)`
@@ -280,7 +278,7 @@ Refresh a Spec
 
 `POST /specs/{spec_id}/refresh`
 
-Fetches the configured source now and creates a new Spec Revision only when its content changes. Diagnostics then reads that revision. If automatic generation is enabled and the refreshed Spec differs from the one last generated, refresh queues generation for active Targets. An unchanged Spec queues nothing; use `POST /projects/{project_id}/generate` to force generation. A `502 follow_up_failed` means the new Spec Revision was recorded but generation could not be queued.
+Fetches the configured source now and creates a new Spec Revision only when its content changes. If automatic generation is enabled and the refreshed Spec differs from the one last generated, refresh queues generation for active Targets. An unchanged Spec queues nothing; use `POST /projects/{project_id}/generate` to force generation. A `502 follow_up_failed` means the new Spec Revision was recorded but generation could not be queued.
 
 Safety: **write** · Authentication: **required**
 
@@ -313,12 +311,11 @@ Lists Spec Revisions, newest first. Source content is not included; list a revis
 Safety: **read** · Authentication: **required**
 
 ```go
-it := client.SpecRevisions.List(ctx, nil)
-for it.Next() {
-	fmt.Println(it.Value())
-}
-if err := it.Err(); err != nil {
-	return err
+for item, err := range client.SpecRevisions.List(ctx, nil).All() {
+	if err != nil {
+		return err
+	}
+	fmt.Println(item)
 }
 ```
 
@@ -329,21 +326,21 @@ if err := it.Err(); err != nil {
 | `params.ProjectID` | query | `*ProjectID` | no | Only revisions in this Project. |
 | `params.SpecID` | query | `*SpecID` | no | Only revisions of this Spec. |
 
-Returns: `*Iter[SpecRevision]` — auto-paginating (`for it.Next()` walks every page)
+Returns: `*Iter[SpecRevision]` — auto-paginating (`for item, err := range ....All()` walks every page)
 Errors: `*BadRequestError` (400), `*UnauthorizedError` (401), `*ForbiddenError` (403), `*NotFoundError` (404), `*RateLimitError` (429), `*ServerError` (500)
 
-### `client.SpecRevisions.Get(ctx, specRevisionID, params)`
+### `client.SpecRevisions.Get(ctx, specRevisionID)`
 
 Get a Spec Revision
 
 `GET /spec-revisions/{spec_revision_id}`
 
-Returns metadata for a saved Spec Revision with a Diagnostics summary. Pass `include=diagnostics` to add every Diagnostic, evaluated with the Spec's current patches and Diagnostic policy. Add `filter=blocking` to receive only the locations that fail the policy, which is what to fix when `diagnostic_summary.status` is `failed`. List its source files and resolved document with listSpecRevisionFiles.
+Returns metadata for a saved Spec Revision. List its source files and resolved document with listSpecRevisionFiles.
 
 Safety: **read** · Authentication: **required**
 
 ```go
-result, err := client.SpecRevisions.Get(ctx, "srev_6m1q8v4k2p9d7h3c", nil)
+result, err := client.SpecRevisions.Get(ctx, "srev_6m1q8v4k2p9d7h3c")
 if err != nil {
 	return err
 }
@@ -353,8 +350,6 @@ fmt.Println(result)
 | Parameter | In | Type | Required | Description |
 | --- | --- | --- | --- | --- |
 | `specRevisionID` | path | `string` | yes | — |
-| `params.Include` | query | `*string` | no | Add related data to the response. `diagnostics` adds the `diagnostics` and `patch_diagnostics` arrays. |
-| `params.Filter` | query | `*SpecRevisionsGetParamsFilter` | no | Narrow the included Diagnostics to matching locations. Requires include=diagnostics. blocking: locations that fail the Diagnostic policy. introduced: locations new since the baseline. A Diagnostic with no matching location is omitted. diagnostic_summary always describes the complete revision. |
 
 Returns: `(*SpecRevisionResponse, error)`
 Errors: `*BadRequestError` (400), `*UnauthorizedError` (401), `*ForbiddenError` (403), `*NotFoundError` (404), `*RateLimitError` (429), `*ServerError` (500)
@@ -372,12 +367,11 @@ Lists the captured source files and the resolved document Typeship generated fro
 Safety: **read** · Authentication: **required**
 
 ```go
-it := client.SpecRevisions.Files.List(ctx, "srev_6m1q8v4k2p9d7h3c", nil)
-for it.Next() {
-	fmt.Println(it.Value())
-}
-if err := it.Err(); err != nil {
-	return err
+for item, err := range client.SpecRevisions.Files.List(ctx, "srev_6m1q8v4k2p9d7h3c", nil).All() {
+	if err != nil {
+		return err
+	}
+	fmt.Println(item)
 }
 ```
 
@@ -387,7 +381,7 @@ if err := it.Err(); err != nil {
 | `params.Limit` | query | `*int64` | no | Maximum number of resources to return. Omit for 20; otherwise supply base-10 digits representing an integer from 1 to 100. Empty, malformed, or out-of-range values return 400 input_invalid. List query parameters must appear only once; repeated or unrecognized parameters return 400 query_param_invalid. |
 | `params.Cursor` | query | `*string` | no | Opaque cursor from the preceding page's next_cursor. Valid only for the same organization, operation, filters, and ordering that issued it. Omit to start at the first page. Empty or malformed cursors, and cursors issued for different filters, return 400 cursor_invalid; start again from the first page. Repeated cursors return 400 query_param_invalid. The page limit may change between requests. |
 
-Returns: `*Iter[SpecRevisionFile]` — auto-paginating (`for it.Next()` walks every page)
+Returns: `*Iter[SpecRevisionFile]` — auto-paginating (`for item, err := range ....All()` walks every page)
 Errors: `*BadRequestError` (400), `*UnauthorizedError` (401), `*ForbiddenError` (403), `*NotFoundError` (404), `*RateLimitError` (429), `*ServerError` (500)
 
 ## targets
@@ -403,7 +397,7 @@ Creates a Target with its own configuration, Deliveries, and release history. Mu
 Safety: **write** · Authentication: **required**
 
 ```go
-result, err := client.Targets.Create(ctx, typeship.TargetCreateRequest{ProjectID: typeship.ProjectID("prj_4f8k2m7x9q1v6b3n"), Name: "Parcel CLI", Type: typeship.TargetTypeCLI}, nil)
+result, err := client.Targets.Create(ctx, typeship.TargetCreateRequest{ProjectID: typeship.ProjectID("prj_4f8k2m7x9q1v6b3n"), Name: "Parcel CLI", Type: typeship.TargetTypeCLI, Deliveries: []typeship.DeliveryInput{typeship.DeliveryInputOfRepository(typeship.RepositoryDeliveryInput{Type: "repository", Repository: typeship.RepositoryDeliverySettingsInput{Provider: typeship.RepositoryProviderGithub, Identifier: typeship.RepositoryIdentifier("parcel-example/parcel-client"), ModulePath: typeship.Ptr("github.com/parcel-example/parcel-client"), PublishOnMerge: typeship.Ptr(false)}})}}, nil)
 if err != nil {
 	return err
 }
@@ -428,12 +422,11 @@ List Targets
 Safety: **read** · Authentication: **required**
 
 ```go
-it := client.Targets.List(ctx, nil)
-for it.Next() {
-	fmt.Println(it.Value())
-}
-if err := it.Err(); err != nil {
-	return err
+for item, err := range client.Targets.List(ctx, nil).All() {
+	if err != nil {
+		return err
+	}
+	fmt.Println(item)
 }
 ```
 
@@ -445,7 +438,7 @@ if err := it.Err(); err != nil {
 | `params.Type` | query | `*TargetType` | no | Only Targets of this type. |
 | `params.ProjectID` | query | `*ProjectID` | no | Only Targets in this Project. |
 
-Returns: `*Iter[Target]` — auto-paginating (`for it.Next()` walks every page)
+Returns: `*Iter[Target]` — auto-paginating (`for item, err := range ....All()` walks every page)
 Errors: `*BadRequestError` (400), `*UnauthorizedError` (401), `*ForbiddenError` (403), `*NotFoundError` (404), `*RateLimitError` (429), `*ServerError` (500)
 
 ### `client.Targets.Get(ctx, targetID)`
@@ -605,12 +598,11 @@ List Deliveries
 Safety: **read** · Authentication: **required**
 
 ```go
-it := client.Deliveries.List(ctx, nil)
-for it.Next() {
-	fmt.Println(it.Value())
-}
-if err := it.Err(); err != nil {
-	return err
+for item, err := range client.Deliveries.List(ctx, nil).All() {
+	if err != nil {
+		return err
+	}
+	fmt.Println(item)
 }
 ```
 
@@ -623,7 +615,7 @@ if err := it.Err(); err != nil {
 | `params.Type` | query | `*Type` | no | Only Deliveries of this type. |
 | `params.TargetID` | query | `*TargetID` | no | Only Deliveries of this Target. |
 
-Returns: `*Iter[Delivery]` — auto-paginating (`for it.Next()` walks every page)
+Returns: `*Iter[Delivery]` — auto-paginating (`for item, err := range ....All()` walks every page)
 Errors: `*BadRequestError` (400), `*UnauthorizedError` (401), `*ForbiddenError` (403), `*NotFoundError` (404), `*RateLimitError` (429), `*ServerError` (500)
 
 ### `client.Deliveries.Get(ctx, deliveryID)`
@@ -751,12 +743,11 @@ List Generations
 Safety: **read** · Authentication: **required**
 
 ```go
-it := client.Generations.List(ctx, nil)
-for it.Next() {
-	fmt.Println(it.Value())
-}
-if err := it.Err(); err != nil {
-	return err
+for item, err := range client.Generations.List(ctx, nil).All() {
+	if err != nil {
+		return err
+	}
+	fmt.Println(item)
 }
 ```
 
@@ -769,7 +760,7 @@ if err := it.Err(); err != nil {
 | `params.Status` | query | `*GenerationStatus` | no | Only Generations with this status. |
 | `params.Type` | query | `*TargetType` | no | Only Generations of this Target type. |
 
-Returns: `*Iter[Generation]` — auto-paginating (`for it.Next()` walks every page)
+Returns: `*Iter[Generation]` — auto-paginating (`for item, err := range ....All()` walks every page)
 Errors: `*BadRequestError` (400), `*UnauthorizedError` (401), `*ForbiddenError` (403), `*NotFoundError` (404), `*RateLimitError` (429), `*ServerError` (500)
 
 ## generations.files
@@ -785,12 +776,11 @@ Lists the generated package's files, ordered by path. Read content with getFile.
 Safety: **read** · Authentication: **required**
 
 ```go
-it := client.Generations.Files.List(ctx, "gen_7h2p5d9c3m8w1k6q", nil)
-for it.Next() {
-	fmt.Println(it.Value())
-}
-if err := it.Err(); err != nil {
-	return err
+for item, err := range client.Generations.Files.List(ctx, "gen_7h2p5d9c3m8w1k6q", nil).All() {
+	if err != nil {
+		return err
+	}
+	fmt.Println(item)
 }
 ```
 
@@ -800,7 +790,7 @@ if err := it.Err(); err != nil {
 | `params.Limit` | query | `*int64` | no | Maximum number of resources to return. Omit for 20; otherwise supply base-10 digits representing an integer from 1 to 100. Empty, malformed, or out-of-range values return 400 input_invalid. List query parameters must appear only once; repeated or unrecognized parameters return 400 query_param_invalid. |
 | `params.Cursor` | query | `*string` | no | Opaque cursor from the preceding page's next_cursor. Valid only for the same organization, operation, filters, and ordering that issued it. Omit to start at the first page. Empty or malformed cursors, and cursors issued for different filters, return 400 cursor_invalid; start again from the first page. Repeated cursors return 400 query_param_invalid. The page limit may change between requests. |
 
-Returns: `*Iter[File]` — auto-paginating (`for it.Next()` walks every page)
+Returns: `*Iter[File]` — auto-paginating (`for item, err := range ....All()` walks every page)
 Errors: `*BadRequestError` (400), `*UnauthorizedError` (401), `*ForbiddenError` (403), `*NotFoundError` (404), `*RateLimitError` (429), `*ServerError` (500)
 
 ## drafts
@@ -816,12 +806,11 @@ Lists open and merged Drafts, newest first. Each Target has one open Draft; each
 Safety: **read** · Authentication: **required**
 
 ```go
-it := client.Drafts.List(ctx, nil)
-for it.Next() {
-	fmt.Println(it.Value())
-}
-if err := it.Err(); err != nil {
-	return err
+for item, err := range client.Drafts.List(ctx, nil).All() {
+	if err != nil {
+		return err
+	}
+	fmt.Println(item)
 }
 ```
 
@@ -833,7 +822,7 @@ if err := it.Err(); err != nil {
 | `params.TargetID` | query | `*TargetID` | no | Only Drafts of this Target. |
 | `params.Status` | query | `*DraftStatus` | no | Only Drafts with this status. |
 
-Returns: `*Iter[Draft]` — auto-paginating (`for it.Next()` walks every page)
+Returns: `*Iter[Draft]` — auto-paginating (`for item, err := range ....All()` walks every page)
 Errors: `*BadRequestError` (400), `*UnauthorizedError` (401), `*ForbiddenError` (403), `*NotFoundError` (404), `*RateLimitError` (429), `*ServerError` (500)
 
 ### `client.Drafts.Get(ctx, draftID, params)`
@@ -910,7 +899,7 @@ Conflict decisions are saved together and can be replaced until applied. Choosin
 Safety: **destructive** · Authentication: **required**
 
 ```go
-result, err := client.Drafts.Resolve(ctx, "drf_3q7m1v8k2p5d9h4c", typeship.DraftResolveRequest{ExpectedHeadSha: typeship.GitShaInput("0123456789abcdef0123456789abcdef01234567")})
+result, err := client.Drafts.Resolve(ctx, "drf_3q7m1v8k2p5d9h4c", typeship.DraftResolveRequest{ExpectedHeadSha: typeship.GitShaInput("0123456789abcdef0123456789abcdef01234567"), Resolutions: []typeship.DraftConflictDecision{typeship.DraftConflictDecisionOfContent(typeship.DraftContentDecision{Path: "src/index.ts", Keep: "content", Content: "export { ParcelClient } from \"./client.js\";\nexport type { Shipment, Label } from \"./types.js\";\nexport { createParcelClient } from \"./helper.js\";\n", Mode: typeship.GitFileMode100644})}})
 if err != nil {
 	return err
 }
@@ -968,12 +957,11 @@ Returns `409 resource_changed` while Typeship is carrying the Draft's latest com
 Safety: **read** · Authentication: **required**
 
 ```go
-it := client.Drafts.Files.List(ctx, "drf_3q7m1v8k2p5d9h4c", nil)
-for it.Next() {
-	fmt.Println(it.Value())
-}
-if err := it.Err(); err != nil {
-	return err
+for item, err := range client.Drafts.Files.List(ctx, "drf_3q7m1v8k2p5d9h4c", nil).All() {
+	if err != nil {
+		return err
+	}
+	fmt.Println(item)
 }
 ```
 
@@ -984,7 +972,7 @@ if err := it.Err(); err != nil {
 | `params.Limit` | query | `*int64` | no | Maximum number of resources to return. Omit for 20; otherwise supply base-10 digits representing an integer from 1 to 100. Empty, malformed, or out-of-range values return 400 input_invalid. List query parameters must appear only once; repeated or unrecognized parameters return 400 query_param_invalid. |
 | `params.Cursor` | query | `*string` | no | Opaque cursor from the preceding page's next_cursor. Valid only for the same organization, operation, filters, and ordering that issued it. Omit to start at the first page. Empty or malformed cursors, and cursors issued for different filters, return 400 cursor_invalid; start again from the first page. Repeated cursors return 400 query_param_invalid. The page limit may change between requests. |
 
-Returns: `*Iter[DraftFile]` — auto-paginating (`for it.Next()` walks every page)
+Returns: `*Iter[DraftFile]` — auto-paginating (`for item, err := range ....All()` walks every page)
 Errors: `*BadRequestError` (400), `*UnauthorizedError` (401), `*ForbiddenError` (403), `*NotFoundError` (404), `*ConflictError` (409), `*RateLimitError` (429), `*ServerError` (500)
 
 ## releases
@@ -998,12 +986,11 @@ List Releases
 Safety: **read** · Authentication: **required**
 
 ```go
-it := client.Releases.List(ctx, nil)
-for it.Next() {
-	fmt.Println(it.Value())
-}
-if err := it.Err(); err != nil {
-	return err
+for item, err := range client.Releases.List(ctx, nil).All() {
+	if err != nil {
+		return err
+	}
+	fmt.Println(item)
 }
 ```
 
@@ -1015,7 +1002,7 @@ if err := it.Err(); err != nil {
 | `params.ReleaseChannel` | query | `*ReleaseChannel` | no | Only Releases on this channel. |
 | `params.TargetID` | query | `*TargetID` | no | Only releases of this Target. |
 
-Returns: `*Iter[Release]` — auto-paginating (`for it.Next()` walks every page)
+Returns: `*Iter[Release]` — auto-paginating (`for item, err := range ....All()` walks every page)
 Errors: `*BadRequestError` (400), `*UnauthorizedError` (401), `*ForbiddenError` (403), `*NotFoundError` (404), `*RateLimitError` (429), `*ServerError` (500)
 
 ### `client.Releases.Get(ctx, releaseID)`
@@ -1199,12 +1186,11 @@ Lists key metadata and the last four characters of each key. Full keys are not r
 Safety: **read** · Authentication: **required**
 
 ```go
-it := client.APIKeys.List(ctx, nil)
-for it.Next() {
-	fmt.Println(it.Value())
-}
-if err := it.Err(); err != nil {
-	return err
+for item, err := range client.APIKeys.List(ctx, nil).All() {
+	if err != nil {
+		return err
+	}
+	fmt.Println(item)
 }
 ```
 
@@ -1214,7 +1200,7 @@ if err := it.Err(); err != nil {
 | `params.Cursor` | query | `*string` | no | Opaque cursor from the preceding page's next_cursor. Valid only for the same organization, operation, filters, and ordering that issued it. Omit to start at the first page. Empty or malformed cursors, and cursors issued for different filters, return 400 cursor_invalid; start again from the first page. Repeated cursors return 400 query_param_invalid. The page limit may change between requests. |
 | `params.Status` | query | `*APIKeysListParamsStatus` | no | Only keys with this status. |
 
-Returns: `*Iter[APIKey]` — auto-paginating (`for it.Next()` walks every page)
+Returns: `*Iter[APIKey]` — auto-paginating (`for item, err := range ....All()` walks every page)
 Errors: `*BadRequestError` (400), `*UnauthorizedError` (401), `*ForbiddenError` (403), `*RateLimitError` (429), `*ServerError` (500)
 
 ### `client.APIKeys.Get(ctx, apiKeyID)`

@@ -3,7 +3,7 @@
 
 
 
-## 0.27.0 (2026-12-09) (153 breaking)
+## 0.27.0 (2026-12-09) (205 breaking)
 
 ### Added
 - `specs.list()`: GET `/specs`
@@ -18,6 +18,7 @@
 
 ### Changed
 - `projects.create()`
+  - **breaking** `body-field-type-changed`: request body.spec.diagnostic\_policy removed \(was DiagnosticPolicy\)
   - **breaking** `body-field-type-changed`: request body.targets\[\].config.cli.update\_notice removed \(was boolean\)
   - `body-field-type-changed`: request body.targets\[\].config.cli.unit\_tests added: boolean \(optional\)
   - **breaking** `body-field-type-changed`: request body.targets\[\].config.mcp.access type changed: \{ /\*\* \* Exact issuer allowed to sign MCP connection token... -&gt; \{ /\*\* \* Exact issuer allowed to sign MCP connection token...
@@ -184,6 +185,7 @@
   - `error-schema-changed`: error 429.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
 - `specs.update()`
+  - **breaking** `body-field-removed`: request body.diagnostic\_policy removed \(was DiagnosticPolicy\)
   - **breaking** `return-type-changed`: response type changed: Spec -&gt; SpecWriteResponse
   - `return-type-changed`: response intersection added: \{ /\*\* \* The Generations that will apply this write, one p...
   - `return-type-changed`: response intersection added: ResponseMetadata
@@ -243,8 +245,9 @@
 - `specRevisions.list()`
   - `param-added`: request parameter.project\_id added: ProjectId \(optional\)
   - **breaking** `return-type-changed`: response.data\[\].created\_at type changed: string -&gt; Date
-  - `return-type-changed`: response.data\[\].diagnostic\_summary.status enum value removed: "blocked"
-  - **breaking** `return-type-changed`: response.data\[\].diagnostic\_summary.status enum value added: "failed"
+  - **breaking** `return-type-changed`: response.data\[\].diagnostic\_summary removed \(was DiagnosticSummary\)
+  - **breaking** `return-type-changed`: response.data\[\].diagnostics removed \(was Diagnostic\[\]\)
+  - **breaking** `return-type-changed`: response.data\[\].patch\_diagnostics removed \(was DiagnosticWarning\[\]\)
   - **breaking** `return-type-changed`: response.data\[\].source.repository.commit\_sha variant added: GitSha
   - **breaking** `return-type-changed`: response.data\[\].source.repository.commit\_sha variant added: null
   - `error-schema-changed`: error 400.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
@@ -254,9 +257,12 @@
   - `error-schema-changed`: error 429.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
 - `specRevisions.get()`
+  - **breaking** `param-removed`: request parameter.include removed \(was "diagnostics"\)
+  - **breaking** `param-removed`: request parameter.filter removed \(was "blocking" \| "introduced"\)
   - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
-  - `return-type-changed`: response.diagnostic\_summary.status enum value removed: "blocked"
-  - **breaking** `return-type-changed`: response.diagnostic\_summary.status enum value added: "failed"
+  - **breaking** `return-type-changed`: response.diagnostic\_summary removed \(was DiagnosticSummary\)
+  - **breaking** `return-type-changed`: response.diagnostics removed \(was Diagnostic\[\]\)
+  - **breaking** `return-type-changed`: response.patch\_diagnostics removed \(was DiagnosticWarning\[\]\)
   - **breaking** `return-type-changed`: response.source.repository.commit\_sha variant added: GitSha
   - **breaking** `return-type-changed`: response.source.repository.commit\_sha variant added: null
   - `documentation-changed`: summary or description changed
@@ -922,7 +928,43 @@
 - **Breaking:** SDK declaration `DeliveryResponseType` removed
 - **Breaking:** SDK declaration `DeliveryResponseTypeHostedMCP` removed
 - **Breaking:** SDK declaration `DeliveryResponseTypeRepository` removed
+- **Breaking:** SDK declaration `Diagnostic` removed
+- **Breaking:** SDK declaration `DiagnosticCategory` removed
+- **Breaking:** SDK declaration `DiagnosticCategoryAgentUsability` removed
+- **Breaking:** SDK declaration `DiagnosticCategoryCorrectness` removed
+- **Breaking:** SDK declaration `DiagnosticCategorySDKErgonomics` removed
+- **Breaking:** SDK declaration `DiagnosticCategorySafety` removed
+- **Breaking:** SDK declaration `DiagnosticFix` removed
+- **Breaking:** SDK declaration `DiagnosticFixType` removed
+- **Breaking:** SDK declaration `DiagnosticFixTypeSourceEdit` removed
+- **Breaking:** SDK declaration `DiagnosticFixTypeSpecPatch` removed
+- **Breaking:** SDK declaration `DiagnosticLocation` removed
+- **Breaking:** SDK declaration `DiagnosticPolicy` removed
+- **Breaking:** SDK declaration `DiagnosticPolicyResponse` removed
+- **Breaking:** SDK declaration `DiagnosticSeverity` removed
+- **Breaking:** SDK declaration `DiagnosticSeverityError` removed
+- **Breaking:** SDK declaration `DiagnosticSeveritySuggestion` removed
+- **Breaking:** SDK declaration `DiagnosticSeverityWarning` removed
+- **Breaking:** SDK declaration `DiagnosticSummary` removed
+- **Breaking:** SDK declaration `DiagnosticSummaryStatus` removed
 - **Breaking:** SDK declaration `DiagnosticSummaryStatusBlocked` removed
+- **Breaking:** SDK declaration `DiagnosticSummaryStatusPassed` removed
+- **Breaking:** SDK declaration `DiagnosticSuppression` removed
+- **Breaking:** SDK declaration `DiagnosticSuppressionResponse` removed
+- **Breaking:** SDK declaration `DiagnosticSurface` removed
+- **Breaking:** SDK declaration `DiagnosticSurfaceAPI` removed
+- **Breaking:** SDK declaration `DiagnosticSurfaceCLI` removed
+- **Breaking:** SDK declaration `DiagnosticSurfaceMCP` removed
+- **Breaking:** SDK declaration `DiagnosticSurfaceSDK` removed
+- **Breaking:** SDK declaration `DiagnosticWarning` removed
+- **Breaking:** SDK declaration `DiagnosticWarningCode` removed
+- **Breaking:** SDK declaration `DiagnosticWarningCodeAppendTargetType` removed
+- **Breaking:** SDK declaration `DiagnosticWarningCodeInvalidDocument` removed
+- **Breaking:** SDK declaration `DiagnosticWarningCodeInvalidPatch` removed
+- **Breaking:** SDK declaration `DiagnosticWarningCodeNoMatch` removed
+- **Breaking:** SDK declaration `DiagnosticWarningCodeRenameConflict` removed
+- **Breaking:** SDK declaration `DiagnosticWarningCodeRenameTargetType` removed
+- **Breaking:** SDK declaration `DiagnosticWarningCodeUnsupportedFormat` removed
 - **Breaking:** SDK declaration `Draft.Conflicts` removed
 - **Breaking:** SDK declaration `Draft.CustomizedFiles` removed
 - SDK declaration `Draft.HeadSha` changed
@@ -974,6 +1016,10 @@
 - **Breaking:** SDK declaration `ErrorCodeDependencySelf` removed
 - **Breaking:** SDK declaration `ErrorCodeDependencyUnreleased` removed
 - **Breaking:** SDK declaration `ErrorCodeDependencyWrongGenerator` removed
+- **Breaking:** SDK declaration `FailOn` removed
+- **Breaking:** SDK declaration `FailOnError` removed
+- **Breaking:** SDK declaration `FailOnNever` removed
+- **Breaking:** SDK declaration `FailOnWarning` removed
 - SDK declaration `File.Encoding` changed
 - SDK declaration `FileResponse.Encoding` changed
 - **Breaking:** SDK declaration `GenerateRequest.GoSDK` removed
@@ -1041,15 +1087,28 @@
 - SDK declaration `Release.CommitSha` changed
 - SDK declaration `ReleaseResponse.CommitSha` changed
 - SDK declaration `RepositorySpecRevisionSourceRepository.CommitSha` changed
+- **Breaking:** SDK declaration `Spec.DiagnosticPolicy` removed
 - SDK declaration `Spec.RequestID` changed
 - **Breaking:** SDK declaration `SpecFieldsParams` removed
 - **Breaking:** SDK declaration `SpecPatchParams` removed
+- **Breaking:** SDK declaration `SpecRevision.DiagnosticSummary` removed
+- **Breaking:** SDK declaration `SpecRevision.Diagnostics` removed
+- **Breaking:** SDK declaration `SpecRevision.PatchDiagnostics` removed
 - SDK declaration `SpecRevisionFile.Encoding` changed
 - **Breaking:** SDK declaration `SpecRevisionFileEncoding` removed
 - **Breaking:** SDK declaration `SpecRevisionFileEncodingBase64` removed
 - **Breaking:** SDK declaration `SpecRevisionFileEncodingUTF8` removed
+- **Breaking:** SDK declaration `SpecRevisionResponse.DiagnosticSummary` removed
+- **Breaking:** SDK declaration `SpecRevisionResponse.Diagnostics` removed
+- **Breaking:** SDK declaration `SpecRevisionResponse.PatchDiagnostics` removed
+- **Breaking:** SDK declaration `SpecRevisionsGetParams` removed
+- **Breaking:** SDK declaration `SpecRevisionsGetParamsFilter` removed
+- **Breaking:** SDK declaration `SpecRevisionsGetParamsFilterBlocking` removed
+- **Breaking:** SDK declaration `SpecRevisionsGetParamsFilterIntroduced` removed
 - **Breaking:** SDK declaration `SpecRevisionsListFilesParams` removed
+- SDK declaration `SpecRevisionsService.Get` changed
 - **Breaking:** SDK declaration `SpecRevisionsService.ListFiles` removed
+- **Breaking:** SDK declaration `SpecUpdateRequest.DiagnosticPolicy` removed
 - SDK declaration `SpecUpdateRequest.Patches` changed
 - SDK declaration `SpecsService.Get` changed
 - SDK declaration `SpecsService.Refresh` changed
@@ -1085,10 +1144,12 @@
 - SDK declaration `AuthenticationConfig2CredentialVariablesValue` added
 - SDK declaration `AuthenticationConfig2CredentialVariablesValueOfBasicCredentialVariables` added
 - SDK declaration `AuthenticationConfig2CredentialVariablesValueOfString` added
+- SDK declaration `AuthenticationConfigCredentialVariablesValue.AsAny` added
 - SDK declaration `AuthenticationConfigCredentialVariablesValue.AsBasicCredentialVariables` added
 - SDK declaration `AuthenticationConfigCredentialVariablesValue.FromBasicCredentialVariables` added
 - SDK declaration `AuthenticationConfigCredentialVariablesValueOfBasicCredentialVariables` added
 - SDK declaration `AuthenticationConfigCredentialVariablesValueOfString` added
+- SDK declaration `AuthenticationConfigResponseCredentialVariablesValue.AsAny` added
 - SDK declaration `AuthenticationConfigResponseCredentialVariablesValue.AsBasicCredentialVariablesResponse` added
 - SDK declaration `AuthenticationConfigResponseCredentialVariablesValue.FromBasicCredentialVariablesResponse` added
 - SDK declaration `AuthenticationEnvironment.UnmarshalJSON` added
@@ -1100,17 +1161,20 @@
 - SDK declaration `CompatibilityApprovalSourceDraftPullRequest` added
 - SDK declaration `CompatibilityApprovalSourceSourcePullRequest` added
 - SDK declaration `Config.Naming` added
+- SDK declaration `ConfigPaginationValue.AsAny` added
 - SDK declaration `ConfigPaginationValueOfBool` added
 - SDK declaration `ConfigPaginationValueOfPaginationRule` added
 - SDK declaration `DeliveriesListParams.ProjectID` added
 - SDK declaration `DeliveriesListParams.Status` added
 - SDK declaration `DeliveriesListParams.Type` added
 - SDK declaration `DeliveriesUpdateParams.IdempotencyKey` added
+- SDK declaration `Delivery.AsAny` added
+- SDK declaration `DeliveryCreateRequest.AsAny` added
 - SDK declaration `DeliveryCreateRequestOfHostedMCP` added
 - SDK declaration `DeliveryCreateRequestOfRepository` added
+- SDK declaration `DeliveryInput.AsAny` added
 - SDK declaration `DeliveryInputOfHostedMCP` added
 - SDK declaration `DeliveryInputOfRepository` added
-- SDK declaration `DiagnosticSummaryStatusFailed` added
 - SDK declaration `Draft.ConflictCount` added
 - SDK declaration `Draft.ConflictDecidedCount` added
 - SDK declaration `Draft.CustomizedFileCount` added
@@ -1172,6 +1236,7 @@
 - SDK declaration `IdentityVerification.UnmarshalJSON` added
 - SDK declaration `IdentityVerification2` added
 - SDK declaration `InitialTargetFields` added
+- SDK declaration `Iter.All` added
 - SDK declaration `Iter.FirstPageItems` added
 - SDK declaration `Iter.FirstPageRequestID` added
 - SDK declaration `Iter.HasMore` added
@@ -1190,6 +1255,7 @@
 - SDK declaration `MCPBehaviorResponseReferenceResolversValueValue.FromReferenceResolverResponse` added
 - SDK declaration `NamingConfig` added
 - SDK declaration `NamingConfigResponse` added
+- SDK declaration `Nullable.Get` added
 - SDK declaration `OAuthApplication.UnmarshalJSON` added
 - SDK declaration `OAuthApplication2` added
 - SDK declaration `OAuthServer.UnmarshalJSON` added
@@ -1202,6 +1268,7 @@
 - SDK declaration `ProjectConfigPaginationValueOfBool` added
 - SDK declaration `ProjectConfigPaginationValueOfPaginationRule` added
 - SDK declaration `ProjectConfigResponse.Naming` added
+- SDK declaration `ProjectConfigResponsePaginationValue.AsAny` added
 - SDK declaration `ProjectsUpdateParams.IdempotencyKey` added
 - SDK declaration `ReadmeBehavior.UnmarshalJSON` added
 - SDK declaration `ReadmeBehavior2` added
@@ -1217,10 +1284,13 @@
 - SDK declaration `SpecList` added
 - SDK declaration `SpecPatch` added
 - SDK declaration `SpecResponse` added
+- SDK declaration `SpecRevisionSource.AsAny` added
 - SDK declaration `SpecRevisionsFilesListParams` added
 - SDK declaration `SpecRevisionsFilesService` added
 - SDK declaration `SpecRevisionsListParams.ProjectID` added
 - SDK declaration `SpecRevisionsService.Files` added
+- SDK declaration `SpecSource.AsAny` added
+- SDK declaration `SpecSourceInput.AsAny` added
 - SDK declaration `SpecSourceInputOfRepository` added
 - SDK declaration `SpecSourceInputOfURL` added
 - SDK declaration `SpecWriteResponse` added
@@ -1235,6 +1305,7 @@
 - SDK declaration `TargetConfigPaginationValueOfBool` added
 - SDK declaration `TargetConfigPaginationValueOfPaginationRule` added
 - SDK declaration `TargetConfigResponse.Naming` added
+- SDK declaration `TargetConfigResponsePaginationValue.AsAny` added
 - SDK declaration `TargetType` added
 - SDK declaration `TargetTypeCLI` added
 - SDK declaration `TargetTypeGoSDK` added
@@ -1251,6 +1322,8 @@
 - SDK declaration `Type` added
 - SDK declaration `TypeHostedMCP` added
 - SDK declaration `TypeRepository` added
+- SDK declaration `WithRequestBodyField` added
+- SDK declaration `WithRequestQuery` added
 - SDK declaration `WithoutEnvironmentCredentials` added
 
 ## 0.26.0 (2026-09-28) (149 breaking)
