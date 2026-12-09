@@ -33,7 +33,7 @@ if err != nil {
 ```
 - Every method takes a `context.Context` first, so cancellation and deadlines work the way they do everywhere else in Go.
 - Errors are typed: `errors.As(err, &notFound)` for a documented status, `*APIError` for any API error, `*TransportError` for no response at all.
-- Optional fields are pointers; slices and maps are already nil-able and stay bare.
+- Optional fields are pointers; slices and maps are already nil-able and stay bare. A nil slice or map is left out of the request, and an empty one is sent as `[]` or `{}`.
 - Paginated methods return an `*Iter[T]`: `for it.Next() { it.Value() }`, then check `it.Err()`.
 - Every method takes variadic `RequestOption`s (`WithRequestTimeout`, `WithRequestMaxRetries`, `WithRequestHeader`, `WithAPIResponse` for status/headers/request id) for per-call overrides.
 - `WithValidation(ValidateError)` checks request and response bodies against the generated schema table; `ValidateWarn` reports drift and continues.
@@ -41,7 +41,7 @@ if err != nil {
 
 ## Safety
 - Read credentials from the environment or a secret store. Never hard-code them, print them, or put them in URLs or command arguments.
-- Check an operation's `safety` in `api.json` before calling it. Confirm with the user before running a `write` or `destructive` operation they did not ask for.
+- Check an operation's `safety` and `confirmation_required` in `api.json` before calling it. Confirm with the user before running a `write` or `destructive` operation they did not ask for.
 - The client already retries transient failures, honoring `Retry-After`, and retries a write only when that is safe. Do not wrap calls in another retry loop: a repeated write can apply twice.
 
 ## Documentation

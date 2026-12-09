@@ -89,7 +89,7 @@ fmt.Println(result)
 | `projectID` | path | `string` | yes | — |
 
 Returns: `(*ProjectResponse, error)`
-Errors: `*UnauthorizedError` (401), `*ForbiddenError` (403), `*NotFoundError` (404), `*RateLimitError` (429), `*ServerError` (500)
+Errors: `*BadRequestError` (400), `*UnauthorizedError` (401), `*ForbiddenError` (403), `*NotFoundError` (404), `*RateLimitError` (429), `*ServerError` (500)
 
 ### `client.Projects.Update(ctx, projectID, body, params)`
 
@@ -105,7 +105,7 @@ A `409 target_busy` means a Target is publishing. Retrieve the Project, wait for
 A `502 follow_up_failed` means the Project was saved, but an obsolete Draft pull request could not be retired. Retrieve the Project and retry the same update to finish retiring reviews if that update is still desired.
 See [conditional writes](https://typeship.dev/docs/typeship-api#conditional-writes) for ETag and If-Match.
 
-Safety: **write** · Authentication: **required**
+Safety: **destructive** · Authentication: **required**
 
 ```go
 result, err := client.Projects.Update(ctx, "prj_4f8k2m7x9q1v6b3n", typeship.UpdateProjectRequest{AutoGenerate: typeship.Ptr(false)}, nil)
@@ -119,6 +119,7 @@ fmt.Println(result)
 | --- | --- | --- | --- | --- |
 | `projectID` | path | `string` | yes | — |
 | `params.IfMatch` | header | `*string` | no | ETag from a preceding response. The write applies only if the resource still has that version; otherwise it returns 412 precondition_failed without changes. Omit to write the current version. See https://typeship.dev/docs/typeship-api#conditional-writes. |
+| `params.IdempotencyKey` | header | `*string` | no | Identifies one logical write for 24 hours. The key is scoped to the authenticated organization and operation; generation without an organization uses a hashed network identity. Retrying the same method, path, query, If-Match header, and JSON body replays the original response. Reusing the key with changed intent returns 409. After expiry the key starts a new write. |
 
 Body: `UpdateProjectRequest` (required)
 
@@ -184,6 +185,35 @@ Errors: `*BadRequestError` (400), `*UnauthorizedError` (401), `*PaymentRequiredE
 
 ## specs
 
+### `client.Specs.List(ctx, params)`
+
+List Specs
+
+`GET /specs`
+
+Lists the organization's Specs, newest first. Each Project has one Spec.
+
+Safety: **read** · Authentication: **required**
+
+```go
+it := client.Specs.List(ctx, nil)
+for it.Next() {
+	fmt.Println(it.Value())
+}
+if err := it.Err(); err != nil {
+	return err
+}
+```
+
+| Parameter | In | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| `params.Limit` | query | `*int64` | no | Maximum number of resources to return. Omit for 20; otherwise supply base-10 digits representing an integer from 1 to 100. Empty, malformed, or out-of-range values return 400 input_invalid. List query parameters must appear only once; repeated or unrecognized parameters return 400 query_param_invalid. |
+| `params.Cursor` | query | `*string` | no | Opaque cursor from the preceding page's next_cursor. Valid only for the same organization, operation, filters, and ordering that issued it. Omit to start at the first page. Empty or malformed cursors, and cursors issued for different filters, return 400 cursor_invalid; start again from the first page. Repeated cursors return 400 query_param_invalid. The page limit may change between requests. |
+| `params.ProjectID` | query | `*ProjectID` | no | Only the Spec of this Project. |
+
+Returns: `*Iter[Spec]` — auto-paginating (`for it.Next()` walks every page)
+Errors: `*BadRequestError` (400), `*UnauthorizedError` (401), `*ForbiddenError` (403), `*NotFoundError` (404), `*RateLimitError` (429), `*ServerError` (500)
+
 ### `client.Specs.Get(ctx, specID)`
 
 Get a Spec
@@ -204,8 +234,8 @@ fmt.Println(result)
 | --- | --- | --- | --- | --- |
 | `specID` | path | `string` | yes | — |
 
-Returns: `(*Spec, error)`
-Errors: `*UnauthorizedError` (401), `*ForbiddenError` (403), `*NotFoundError` (404), `*RateLimitError` (429), `*ServerError` (500)
+Returns: `(*SpecResponse, error)`
+Errors: `*BadRequestError` (400), `*UnauthorizedError` (401), `*ForbiddenError` (403), `*NotFoundError` (404), `*RateLimitError` (429), `*ServerError` (500)
 
 ### `client.Specs.Update(ctx, specID, body, params)`
 
@@ -241,7 +271,7 @@ fmt.Println(result)
 
 Body: `SpecUpdateRequest` (required)
 
-Returns: `(*Spec, error)`
+Returns: `(*SpecWriteResponse, error)`
 Errors: `*BadRequestError` (400), `*UnauthorizedError` (401), `*ForbiddenError` (403), `*NotFoundError` (404), `*ConflictError` (409), `*PreconditionFailedError` (412), `*PayloadTooLargeError` (413), `*UnprocessableEntityError` (422), `*RateLimitError` (429), `*ServerError` (500), `*ServerError` (502)
 
 ### `client.Specs.Refresh(ctx, specID, params)`
@@ -267,7 +297,7 @@ fmt.Println(result)
 | `specID` | path | `string` | yes | — |
 | `params.IdempotencyKey` | header | `*string` | no | Identifies one logical write for 24 hours. The key is scoped to the authenticated organization and operation; generation without an organization uses a hashed network identity. Retrying the same method, path, query, If-Match header, and JSON body replays the original response. Reusing the key with changed intent returns 409. After expiry the key starts a new write. |
 
-Returns: `(*Spec, error)`
+Returns: `(*SpecWriteResponse, error)`
 Errors: `*BadRequestError` (400), `*UnauthorizedError` (401), `*ForbiddenError` (403), `*NotFoundError` (404), `*ConflictError` (409), `*PayloadTooLargeError` (413), `*UnprocessableEntityError` (422), `*RateLimitError` (429), `*ServerError` (500), `*ServerError` (502)
 
 ## specRevisions
@@ -296,6 +326,7 @@ if err := it.Err(); err != nil {
 | --- | --- | --- | --- | --- |
 | `params.Limit` | query | `*int64` | no | Maximum number of resources to return. Omit for 20; otherwise supply base-10 digits representing an integer from 1 to 100. Empty, malformed, or out-of-range values return 400 input_invalid. List query parameters must appear only once; repeated or unrecognized parameters return 400 query_param_invalid. |
 | `params.Cursor` | query | `*string` | no | Opaque cursor from the preceding page's next_cursor. Valid only for the same organization, operation, filters, and ordering that issued it. Omit to start at the first page. Empty or malformed cursors, and cursors issued for different filters, return 400 cursor_invalid; start again from the first page. Repeated cursors return 400 query_param_invalid. The page limit may change between requests. |
+| `params.ProjectID` | query | `*ProjectID` | no | Only revisions in this Project. |
 | `params.SpecID` | query | `*SpecID` | no | Only revisions of this Spec. |
 
 Returns: `*Iter[SpecRevision]` — auto-paginating (`for it.Next()` walks every page)
@@ -410,6 +441,8 @@ if err := it.Err(); err != nil {
 | --- | --- | --- | --- | --- |
 | `params.Limit` | query | `*int64` | no | Maximum number of resources to return. Omit for 20; otherwise supply base-10 digits representing an integer from 1 to 100. Empty, malformed, or out-of-range values return 400 input_invalid. List query parameters must appear only once; repeated or unrecognized parameters return 400 query_param_invalid. |
 | `params.Cursor` | query | `*string` | no | Opaque cursor from the preceding page's next_cursor. Valid only for the same organization, operation, filters, and ordering that issued it. Omit to start at the first page. Empty or malformed cursors, and cursors issued for different filters, return 400 cursor_invalid; start again from the first page. Repeated cursors return 400 query_param_invalid. The page limit may change between requests. |
+| `params.Status` | query | `*Status` | no | Only Targets with this status. |
+| `params.Type` | query | `*TargetType` | no | Only Targets of this type. |
 | `params.ProjectID` | query | `*ProjectID` | no | Only Targets in this Project. |
 
 Returns: `*Iter[Target]` — auto-paginating (`for it.Next()` walks every page)
@@ -436,7 +469,7 @@ fmt.Println(result)
 | `targetID` | path | `string` | yes | — |
 
 Returns: `(*TargetResponse, error)`
-Errors: `*UnauthorizedError` (401), `*ForbiddenError` (403), `*NotFoundError` (404), `*RateLimitError` (429), `*ServerError` (500)
+Errors: `*BadRequestError` (400), `*UnauthorizedError` (401), `*ForbiddenError` (403), `*NotFoundError` (404), `*RateLimitError` (429), `*ServerError` (500)
 
 ### `client.Targets.Update(ctx, targetID, body, params)`
 
@@ -467,6 +500,7 @@ fmt.Println(result)
 | --- | --- | --- | --- | --- |
 | `targetID` | path | `string` | yes | — |
 | `params.IfMatch` | header | `*string` | no | ETag from a preceding response. The write applies only if the resource still has that version; otherwise it returns 412 precondition_failed without changes. Omit to write the current version. See https://typeship.dev/docs/typeship-api#conditional-writes. |
+| `params.IdempotencyKey` | header | `*string` | no | Identifies one logical write for 24 hours. The key is scoped to the authenticated organization and operation; generation without an organization uses a hashed network identity. Retrying the same method, path, query, If-Match header, and JSON body replays the original response. Reusing the key with changed intent returns 409. After expiry the key starts a new write. |
 
 Body: `TargetUpdateRequest` (required)
 
@@ -584,6 +618,9 @@ if err := it.Err(); err != nil {
 | --- | --- | --- | --- | --- |
 | `params.Limit` | query | `*int64` | no | Maximum number of resources to return. Omit for 20; otherwise supply base-10 digits representing an integer from 1 to 100. Empty, malformed, or out-of-range values return 400 input_invalid. List query parameters must appear only once; repeated or unrecognized parameters return 400 query_param_invalid. |
 | `params.Cursor` | query | `*string` | no | Opaque cursor from the preceding page's next_cursor. Valid only for the same organization, operation, filters, and ordering that issued it. Omit to start at the first page. Empty or malformed cursors, and cursors issued for different filters, return 400 cursor_invalid; start again from the first page. Repeated cursors return 400 query_param_invalid. The page limit may change between requests. |
+| `params.ProjectID` | query | `*ProjectID` | no | Only Deliveries of Targets in this Project. |
+| `params.Status` | query | `*RepositoryDeliveryStatus` | no | Only Deliveries with this status. |
+| `params.Type` | query | `*Type` | no | Only Deliveries of this type. |
 | `params.TargetID` | query | `*TargetID` | no | Only Deliveries of this Target. |
 
 Returns: `*Iter[Delivery]` — auto-paginating (`for it.Next()` walks every page)
@@ -612,7 +649,7 @@ fmt.Println(result)
 | `deliveryID` | path | `string` | yes | — |
 
 Returns: `(*DeliveryResponse, error)`
-Errors: `*UnauthorizedError` (401), `*ForbiddenError` (403), `*NotFoundError` (404), `*RateLimitError` (429), `*ServerError` (500)
+Errors: `*BadRequestError` (400), `*UnauthorizedError` (401), `*ForbiddenError` (403), `*NotFoundError` (404), `*RateLimitError` (429), `*ServerError` (500)
 
 ### `client.Deliveries.Update(ctx, deliveryID, body, params)`
 
@@ -642,6 +679,7 @@ fmt.Println(result)
 | --- | --- | --- | --- | --- |
 | `deliveryID` | path | `string` | yes | — |
 | `params.IfMatch` | header | `*string` | no | ETag from a preceding response. The write applies only if the resource still has that version; otherwise it returns 412 precondition_failed without changes. Omit to write the current version. See https://typeship.dev/docs/typeship-api#conditional-writes. |
+| `params.IdempotencyKey` | header | `*string` | no | Identifies one logical write for 24 hours. The key is scoped to the authenticated organization and operation; generation without an organization uses a hashed network identity. Retrying the same method, path, query, If-Match header, and JSON body replays the original response. Reusing the key with changed intent returns 409. After expiry the key starts a new write. |
 
 Body: `DeliveryUpdateRequest` (required)
 
@@ -702,7 +740,7 @@ fmt.Println(result)
 | `generationID` | path | `string` | yes | — |
 
 Returns: `(*GenerationResponse, error)`
-Errors: `*UnauthorizedError` (401), `*ForbiddenError` (403), `*NotFoundError` (404), `*RateLimitError` (429), `*ServerError` (500)
+Errors: `*BadRequestError` (400), `*UnauthorizedError` (401), `*ForbiddenError` (403), `*NotFoundError` (404), `*RateLimitError` (429), `*ServerError` (500)
 
 ### `client.Generations.List(ctx, params)`
 
@@ -729,6 +767,7 @@ if err := it.Err(); err != nil {
 | `params.ProjectID` | query | `*ProjectID` | no | Only Generations in this Project. |
 | `params.TargetID` | query | `*TargetID` | no | Only Generations of this Target. |
 | `params.Status` | query | `*GenerationStatus` | no | Only Generations with this status. |
+| `params.Type` | query | `*TargetType` | no | Only Generations of this Target type. |
 
 Returns: `*Iter[Generation]` — auto-paginating (`for it.Next()` walks every page)
 Errors: `*BadRequestError` (400), `*UnauthorizedError` (401), `*ForbiddenError` (403), `*NotFoundError` (404), `*RateLimitError` (429), `*ServerError` (500)
@@ -790,6 +829,7 @@ if err := it.Err(); err != nil {
 | --- | --- | --- | --- | --- |
 | `params.Limit` | query | `*int64` | no | Maximum number of resources to return. Omit for 20; otherwise supply base-10 digits representing an integer from 1 to 100. Empty, malformed, or out-of-range values return 400 input_invalid. List query parameters must appear only once; repeated or unrecognized parameters return 400 query_param_invalid. |
 | `params.Cursor` | query | `*string` | no | Opaque cursor from the preceding page's next_cursor. Valid only for the same organization, operation, filters, and ordering that issued it. Omit to start at the first page. Empty or malformed cursors, and cursors issued for different filters, return 400 cursor_invalid; start again from the first page. Repeated cursors return 400 query_param_invalid. The page limit may change between requests. |
+| `params.ProjectID` | query | `*ProjectID` | no | Only Drafts of Targets in this Project. |
 | `params.TargetID` | query | `*TargetID` | no | Only Drafts of this Target. |
 | `params.Status` | query | `*DraftStatus` | no | Only Drafts with this status. |
 
@@ -850,6 +890,7 @@ fmt.Println(result)
 | --- | --- | --- | --- | --- |
 | `draftID` | path | `string` | yes | — |
 | `params.IfMatch` | header | `*string` | no | ETag from a preceding response. The write applies only if the resource still has that version; otherwise it returns 412 precondition_failed without changes. Omit to write the current version. See https://typeship.dev/docs/typeship-api#conditional-writes. |
+| `params.IdempotencyKey` | header | `*string` | no | Identifies one logical write for 24 hours. The key is scoped to the authenticated organization and operation; generation without an organization uses a hashed network identity. Retrying the same method, path, query, If-Match header, and JSON body replays the original response. Reusing the key with changed intent returns 409. After expiry the key starts a new write. |
 
 Body: `DraftUpdateRequest` (required)
 
@@ -866,7 +907,7 @@ Resolves conflicts on the Draft's head_sha: keep yours or generated, or supply f
 
 Conflict decisions are saved together and can be replaced until applied. Choosing generated for customized paths commits those changes together on the Draft branch. Returns the Draft. When every conflict has a decision, `conflict_decided_count` equals `conflict_count` and Typeship continues the Draft and runs checks. Paths that already match the Draft change nothing.
 
-Safety: **write** · Authentication: **required**
+Safety: **destructive** · Authentication: **required**
 
 ```go
 result, err := client.Drafts.Resolve(ctx, "drf_3q7m1v8k2p5d9h4c", typeship.DraftResolveRequest{ExpectedHeadSha: typeship.GitShaInput("0123456789abcdef0123456789abcdef01234567")})
@@ -970,6 +1011,8 @@ if err := it.Err(); err != nil {
 | --- | --- | --- | --- | --- |
 | `params.Limit` | query | `*int64` | no | Maximum number of resources to return. Omit for 20; otherwise supply base-10 digits representing an integer from 1 to 100. Empty, malformed, or out-of-range values return 400 input_invalid. List query parameters must appear only once; repeated or unrecognized parameters return 400 query_param_invalid. |
 | `params.Cursor` | query | `*string` | no | Opaque cursor from the preceding page's next_cursor. Valid only for the same organization, operation, filters, and ordering that issued it. Omit to start at the first page. Empty or malformed cursors, and cursors issued for different filters, return 400 cursor_invalid; start again from the first page. Repeated cursors return 400 query_param_invalid. The page limit may change between requests. |
+| `params.ProjectID` | query | `*ProjectID` | no | Only Releases of Targets in this Project. |
+| `params.ReleaseChannel` | query | `*ReleaseChannel` | no | Only Releases on this channel. |
 | `params.TargetID` | query | `*TargetID` | no | Only releases of this Target. |
 
 Returns: `*Iter[Release]` — auto-paginating (`for it.Next()` walks every page)
@@ -996,7 +1039,7 @@ fmt.Println(result)
 | `releaseID` | path | `string` | yes | — |
 
 Returns: `(*ReleaseResponse, error)`
-Errors: `*UnauthorizedError` (401), `*ForbiddenError` (403), `*NotFoundError` (404), `*RateLimitError` (429), `*ServerError` (500)
+Errors: `*BadRequestError` (400), `*UnauthorizedError` (401), `*ForbiddenError` (403), `*NotFoundError` (404), `*RateLimitError` (429), `*ServerError` (500)
 
 ### `client.Releases.Retry(ctx, releaseID, params)`
 
@@ -1141,7 +1184,7 @@ fmt.Println(result)
 ```
 
 Returns: `(*Organization, error)`
-Errors: `*UnauthorizedError` (401), `*ForbiddenError` (403), `*RateLimitError` (429), `*ServerError` (500)
+Errors: `*BadRequestError` (400), `*UnauthorizedError` (401), `*ForbiddenError` (403), `*RateLimitError` (429), `*ServerError` (500)
 
 ## apiKeys
 
@@ -1197,7 +1240,7 @@ fmt.Println(result)
 | `apiKeyID` | path | `string` | yes | — |
 
 Returns: `(*APIKeyResponse, error)`
-Errors: `*UnauthorizedError` (401), `*ForbiddenError` (403), `*NotFoundError` (404), `*RateLimitError` (429), `*ServerError` (500)
+Errors: `*BadRequestError` (400), `*UnauthorizedError` (401), `*ForbiddenError` (403), `*NotFoundError` (404), `*RateLimitError` (429), `*ServerError` (500)
 
 ### `client.APIKeys.Revoke(ctx, apiKeyID, params)`
 
