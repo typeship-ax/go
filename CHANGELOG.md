@@ -1284,6 +1284,11 @@
 - SDK declaration `PackageIdentity` added
 - SDK declaration `PackageIdentityInput` added
 - SDK declaration `PackageResponse` added
+- SDK declaration `PackageSpec` added
+- SDK declaration `PackageSpecOpenapiVersion` added
+- SDK declaration `PackageSpecOpenapiVersion20` added
+- SDK declaration `PackageSpecOpenapiVersion30` added
+- SDK declaration `PackageSpecOpenapiVersion31` added
 - SDK declaration `PackagesCreateParams` added
 - SDK declaration `PackagesDownloadParams.PackageToken` added
 - SDK declaration `PackagesFilesListParams` added
