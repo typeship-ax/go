@@ -295,7 +295,7 @@
   - **breaking** `error-schema-changed`: error 502.errors removed \(was ErrorDetail\[\]\)
   - **breaking** `error-schema-changed`: error 502.request\_id removed \(was RequestId\)
 - `projects.generate()`
-  - `return-type-changed`: response intersection added: \{ object: ListObject; data: Generation\[\]; \}
+  - `return-type-changed`: response intersection added: \{ object: ListObject; data: Generation\[\]; /\*\* Always fals...
   - `return-type-changed`: response intersection added: ResponseMetadata
   - **breaking** `return-type-changed`: response.data removed \(was Generation\[\]\)
   - **breaking** `return-type-changed`: response.request\_id removed \(was RequestId\)
@@ -2154,6 +2154,8 @@
 - SDK declaration `FileChangeEdited` added
 - SDK declaration `FileChangeModeChanged` added
 - SDK declaration `FilesGetParams.PackageToken` added
+- SDK declaration `GenerationBatch.HasMore` added
+- SDK declaration `GenerationBatch.NextCursor` added
 - SDK declaration `GenerationBatch.Object` added
 - SDK declaration `GenerationCoverage.GeneratedCount` added
 - SDK declaration `GenerationCoverage.OmittedCount` added
