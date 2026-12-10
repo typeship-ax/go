@@ -2,15 +2,15 @@
 
 Go SDK for the Typeship API. [API reference](./api.md)
 
-Resolve an OpenAPI or GraphQL Spec, diagnose it, and keep every selected CLI, MCP, and SDK Target current.
+Resolve an OpenAPI or GraphQL Spec and keep every selected CLI, MCP, and SDK Target current.
 
 ## Installation
 
 ```sh
-go get github.com/typeship-ax/go@v0.26.0
+go get github.com/typeship-ax/go
 ```
 
-Requires Go 1.21+. The module has no dependencies outside the standard library.
+Requires Go 1.24+. The module has no dependencies outside the standard library.
 
 ## Quickstart
 
@@ -27,7 +27,7 @@ import (
 )
 
 func main() {
-	client, err := typeship.New(typeship.WithBearerToken(os.Getenv("TYPESHIP_TOKEN")))
+	client, err := typeship.New(typeship.WithBearerToken(os.Getenv("TYPESHIP_API_KEY")))
 	if err != nil {
 		panic(err)
 	}
@@ -43,12 +43,11 @@ func main() {
 	}
 	fmt.Println(result)
 
-	it := client.Projects.List(ctx, nil)
-	for it.Next() {
-		fmt.Println(it.Value())
-	}
-	if err := it.Err(); err != nil {
-		panic(err)
+	for item, err := range client.Projects.List(ctx, nil).All() {
+		if err != nil {
+			panic(err)
+		}
+		fmt.Println(item)
 	}
 }
 ```
@@ -60,10 +59,6 @@ func main() {
 `client.WithCredentials(...)` returns a client with different credentials that shares this client's HTTP client and settings, for per-user or per-tenant calls.
 
 `typeship.WithOnRequest` sees every request before it is sent, for headers every call needs (API version headers, tenant ids).
-
-## Dates
-
-Timestamps (`date-time`) are `typeship.DateTime`, which embeds `time.Time`: methods such as `Before` and `Format` work on it, and its `Time` field is the plain value. Decoding never fails on an unusual timestamp. A value without a UTC offset is read as UTC, and one that cannot be parsed keeps a zero `Time` with the API's text in `Raw()`. A decoded value is sent back exactly as received until you change it. Build one from a `time.Time` with `typeship.DateTime{Time: t}`; it is sent as RFC 3339. Dates without a time (`date`) stay `string`.
 
 ## Errors
 
@@ -117,6 +112,10 @@ result, err := client.Organization.Get(ctx, typeship.WithAPIResponse(&meta))
 fmt.Println(meta.StatusCode, meta.RequestID, meta.Header.Get("RateLimit-Remaining"))
 ```
 
+## Dates
+
+Timestamps (`date-time`) are `typeship.DateTime`, which embeds `time.Time`: methods such as `Before` and `Format` work on it, and its `Time` field is the plain value. Decoding never fails on an unusual timestamp. A value without a UTC offset is read as UTC, and one that cannot be parsed keeps a zero `Time` with the API's text in `Raw()`. A decoded value is sent back exactly as received until you change it. Build one from a `time.Time` with `typeship.DateTime{Time: t}`; it is sent as RFC 3339. Dates without a time (`date`) stay `string`.
+
 ## Configuration
 
 ```go
@@ -129,8 +128,14 @@ client, err := typeship.New(
 )
 ```
 
-Configuration also reads from the environment (`TYPESHIP_BASE_URL`, `TYPESHIP_TOKEN`).
+Configuration also reads from the environment (`TYPESHIP_BASE_URL`, `TYPESHIP_API_KEY`).
+
+For a parameter or field this SDK does not list yet, pass `WithRequestQuery` or `WithRequestBodyField` to the call. `client.Raw` calls an endpoint the SDK has no method for, with the same credentials, retries, and errors.
 
 Timeouts apply to each attempt. By default, the client makes up to two retries for `408`, `429`, `500`, `502`, `503`, and `504`; non-idempotent calls retry only on `429`, when the operation declares an idempotency key, or when explicitly enabled. `Retry-After` takes precedence over exponential backoff.
+
+## Versioning
+
+Releases follow [semantic versioning](https://semver.org/). Until 1.0.0, a minor release can change the public API, so depend on a single minor version.
 
 Generated from the OpenAPI spec by [Typeship](https://typeship.dev).

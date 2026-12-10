@@ -14,9 +14,9 @@ import (
 )
 
 // Version is this package's version, also sent as the User-Agent.
-const Version = "0.26.0"
+const Version = "0.27.0"
 
-const userAgent = "typeship/0.26.0"
+const userAgent = "typeship/0.27.0"
 
 // Option configures a Client at construction.
 type Option func(*core)
@@ -52,7 +52,8 @@ func WithMaxRetryWait(d time.Duration) Option {
 	return func(c *core) { c.maxRetryWait = d }
 }
 
-// WithRetryPolicy replaces the retry policy wholesale.
+// WithRetryPolicy replaces the retry policy wholesale, including the
+// default the API's configuration sets (its statuses and retry limit).
 func WithRetryPolicy(policy RetryPolicy) Option {
 	return func(c *core) { c.retry = policy }
 }
@@ -61,6 +62,14 @@ func WithRetryPolicy(policy RetryPolicy) Option {
 // headers or bodies, so this is safe to leave on.
 func WithDebug(fn func(DebugEvent)) Option {
 	return func(c *core) { c.debug = fn }
+}
+
+// WithoutEnvironmentCredentials makes New read no credential environment
+// variables and accept a client with no credential: the client sends only
+// what other options give it. For Raw requests to paths that need no
+// credential, or a program that resolves credentials itself.
+func WithoutEnvironmentCredentials() Option {
+	return func(c *core) { c.allowAnonymous = true }
 }
 
 // WithOnRequest runs before every attempt; mutate the request to add
@@ -147,7 +156,7 @@ func WithCredentialFuncContext(name string, fn func(ctx context.Context) (string
 func schemeCredential(name string, value authValue) Option {
 	return func(c *core) {
 		switch name {
-		case "apiKey":
+		case "bearerAuth":
 			c.credentials[name] = securityCredential{Headers: map[string]authValue{"Authorization": value.withPrefix("Bearer ")}}
 		default:
 			c.configurationError = errors.New("unknown token/API-key security scheme: " + name)
@@ -176,24 +185,27 @@ func firstCredential(values ...*authValue) *authValue {
 
 // Client is the entry point for Typeship.
 type Client struct {
-	Projects      *ProjectsService
-	Specs         *SpecsService
-	SpecRevisions *SpecRevisionsService
-	Targets       *TargetsService
-	Deliveries    *DeliveriesService
-	Generations   *GenerationsService
-	Drafts        *DraftsService
-	Releases      *ReleasesService
-	Files         *FilesService
-	Packages      *PackagesService
-	Organization  *OrganizationService
-	APIKeys       *APIKeysService
+	Projects             *ProjectsService
+	Specs                *SpecsService
+	SpecRevisions        *SpecRevisionsService
+	Targets              *TargetsService
+	Deliveries           *DeliveriesService
+	Generations          *GenerationsService
+	AuthenticationChecks *AuthenticationChecksService
+	HostedOrigins        *HostedOriginsService
+	Drafts               *DraftsService
+	Releases             *ReleasesService
+	Files                *FilesService
+	Packages             *PackagesService
+	Organization         *OrganizationService
+	Repositories         *RepositoriesService
+	APIKeys              *APIKeysService
 
 	core *core
 }
 
 // New builds a client. Credentials fall back to environment variables
-// (TYPESHIP_TOKEN, TYPESHIP_BASE_URL) when no option supplies them.
+// (TYPESHIP_API_KEY, TYPESHIP_BASE_URL) when no option supplies one.
 func New(opts ...Option) (*Client, error) {
 	c := &core{
 		baseURL:     envOr("TYPESHIP_BASE_URL", "https://typeship.dev/api/v1"),
@@ -208,14 +220,21 @@ func New(opts ...Option) (*Client, error) {
 		maxRetries:  2,
 		globalsVals: map[string]any{},
 	}
-	if token := os.Getenv("TYPESHIP_TOKEN"); token != "" {
-		c.bearerCredential = &authValue{static: "Bearer " + token}
-	}
 	for _, opt := range opts {
 		opt(c)
 	}
 	if c.configurationError != nil {
 		return nil, c.configurationError
+	}
+	// Credentials come from the environment only when no option passes one,
+	// so an explicit key for one scheme never travels with a variable set
+	// for another.
+	if !c.allowAnonymous && c.bearerCredential == nil && c.basicCredential == nil && c.oauthCredential == nil && len(c.authHeaders) == 0 && len(c.authQuery) == 0 && len(c.credentials) == 0 {
+		if token := os.Getenv("TYPESHIP_API_KEY"); token != "" {
+			c.bearerCredential = &authValue{static: "Bearer " + token}
+		} else if token := os.Getenv("TYPESHIP_TOKEN"); token != "" {
+			c.bearerCredential = &authValue{static: "Bearer " + token}
+		}
 	}
 	c.nameCredentials()
 	// Wraps whatever client the options left behind, ours or the caller's.
@@ -231,15 +250,18 @@ func newClient(c *core) *Client {
 	client := &Client{core: c}
 	client.Projects = &ProjectsService{core: c}
 	client.Specs = &SpecsService{core: c}
-	client.SpecRevisions = &SpecRevisionsService{core: c}
+	client.SpecRevisions = &SpecRevisionsService{core: c, Files: &SpecRevisionsFilesService{core: c}}
 	client.Targets = &TargetsService{core: c}
 	client.Deliveries = &DeliveriesService{core: c}
-	client.Generations = &GenerationsService{core: c}
-	client.Drafts = &DraftsService{core: c}
+	client.Generations = &GenerationsService{core: c, Files: &GenerationsFilesService{core: c}}
+	client.AuthenticationChecks = &AuthenticationChecksService{core: c}
+	client.HostedOrigins = &HostedOriginsService{core: c}
+	client.Drafts = &DraftsService{core: c, Files: &DraftsFilesService{core: c}}
 	client.Releases = &ReleasesService{core: c}
 	client.Files = &FilesService{core: c}
-	client.Packages = &PackagesService{core: c}
+	client.Packages = &PackagesService{core: c, Files: &PackagesFilesService{core: c}}
 	client.Organization = &OrganizationService{core: c}
+	client.Repositories = &RepositoriesService{core: c}
 	client.APIKeys = &APIKeysService{core: c}
 	return client
 }
@@ -248,9 +270,9 @@ func newClient(c *core) *Client {
 // API key, client credentials) under the security scheme each one
 // unambiguously identifies. A credential named explicitly wins.
 func (c *core) nameCredentials() {
-	if _, named := c.credentials["apiKey"]; !named {
+	if _, named := c.credentials["bearerAuth"]; !named {
 		if value := firstCredential(c.bearerCredential, c.oauthCredential); value != nil {
-			c.credentials["apiKey"] = securityCredential{Headers: map[string]authValue{"Authorization": *value}}
+			c.credentials["bearerAuth"] = securityCredential{Headers: map[string]authValue{"Authorization": *value}}
 		}
 	}
 }
@@ -315,7 +337,8 @@ func credentialOptionsOnly(opts []Option) error {
 		probe.retry.InitialDelay != -1 || probe.retry.MaxRetries != nil || len(probe.retry.Statuses) > 0 ||
 		probe.retry.MaxDelay != 0 || probe.retry.RetryNonIdempotent ||
 		probe.debug != nil || probe.onRequest != nil || probe.onResponse != nil || probe.onError != nil ||
-		len(probe.globalsVals) > 0 || len(probe.headers) > 0 || len(probe.query) > 0 || probe.userAgent != ""
+		len(probe.globalsVals) > 0 || len(probe.headers) > 0 || len(probe.query) > 0 || probe.userAgent != "" ||
+		probe.allowAnonymous
 	changed = changed || probe.validate != -1
 	if changed {
 		return errors.New("WithCredentials accepts credential options only; configure other settings with New")
@@ -325,7 +348,9 @@ func credentialOptionsOnly(opts []Option) error {
 
 // RawAuth selects the credentials one raw request carries. The nil
 // value uses the API's default: the root security requirement when the
-// spec declares exactly one alternative, otherwise no credential.
+// spec declares exactly one alternative; without root security, the
+// schemes every operation that takes a credential shares; otherwise no
+// credential.
 type RawAuth struct {
 	// Scheme names one security scheme this API declares, exactly as the
 	// spec named it; Raw sends that scheme's credential and no other.
@@ -372,14 +397,13 @@ var rawAPIMethods = map[string]bool{
 	"GET": true, "HEAD": true, "POST": true, "PUT": true, "PATCH": true, "DELETE": true, "OPTIONS": true,
 }
 
-// rawDefaultSecurity is nil: this spec's root security is absent or
-// ambiguous, so a raw request stays unauthenticated unless the
-// caller picks a scheme with RawAuth.
-var rawDefaultSecurity []map[string][]string
+// rawDefaultSecurity is the API's default security requirement; a
+// raw request authenticates with it when the caller does not choose.
+var rawDefaultSecurity = []map[string][]string{{"bearerAuth": {}}}
 
 // rawSchemeSecurity maps each generated scheme name to the security
 // requirement that selects exactly that scheme's credential.
-var rawSchemeSecurity = map[string][]map[string][]string{"apiKey": {{"apiKey": {}}}}
+var rawSchemeSecurity = map[string][]map[string][]string{"bearerAuth": {{"bearerAuth": {}}}}
 
 // rawCredentialHeaders are the header names a raw caller may set only on
 // an unauthenticated request, lowercased for comparison: standard
@@ -435,6 +459,14 @@ func (c *Client) Raw(ctx context.Context, req RawRequest, opts ...RequestOption)
 		if !manual && containsRawName(rawCredentialHeaders, lower) {
 			return nil, fmt.Errorf("raw: request options may not carry %s; credentials come from the configured authentication, or set RawAuth{None: true} to supply your own", name)
 		}
+	}
+	for name := range probe.query {
+		if !manual && containsRawName(rawCredentialQuery, strings.ToLower(name)) {
+			return nil, fmt.Errorf("raw: request options may not carry the %s query parameter; credentials come from the configured authentication, or set RawAuth{None: true} to supply your own", name)
+		}
+	}
+	if len(probe.bodyFields) > 0 {
+		return nil, errors.New("raw: WithRequestBodyField does not apply; a raw request sends RawRequest.Body as given")
 	}
 	query, err := validateRawQuery(req.Query, manual)
 	if err != nil {

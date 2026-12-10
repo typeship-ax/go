@@ -27,6 +27,12 @@ type DeliveriesListParams struct {
 	Limit *int64 `json:"-"`
 	// Cursor Opaque cursor from the preceding page's next_cursor. Valid only for the same organization, operation, filters, and ordering that issued it. Omit to start at the first page. Empty or malformed cursors, and cursors issued for different filters, return 400 cursor_invalid; start again from the first page. Repeated cursors return 400 query_param_invalid. The page limit may change between requests.
 	Cursor *string `json:"-"`
+	// ProjectID Only Deliveries of Targets in this Project.
+	ProjectID *ProjectID `json:"-"`
+	// Status Only Deliveries with this status.
+	Status *RepositoryDeliveryStatus `json:"-"`
+	// Type Only Deliveries of this type.
+	Type *DeliveriesListParamsType `json:"-"`
 	// TargetID Only Deliveries of this Target.
 	TargetID *TargetID `json:"-"`
 }
@@ -35,6 +41,8 @@ type DeliveriesListParams struct {
 type DeliveriesUpdateParams struct {
 	// IfMatch ETag from a preceding response. The write applies only if the resource still has that version; otherwise it returns 412 precondition_failed without changes. Omit to write the current version. See https://typeship.dev/docs/typeship-api#conditional-writes.
 	IfMatch *string `json:"-"`
+	// IdempotencyKey Identifies one logical write for 24 hours. The key is scoped to the authenticated organization and operation; generation without an organization uses a hashed network identity. Retrying the same method, path, query, If-Match header, and JSON body replays the original response. Reusing the key with changed intent returns 409. After expiry the key starts a new write.
+	IdempotencyKey *string `json:"-"`
 }
 
 // DeliveriesDeleteParams are the inputs for DeliveriesService.Delete.
@@ -64,7 +72,8 @@ func (s *DeliveriesService) Create(ctx context.Context, body DeliveryCreateReque
 		Path:              "/deliveries",
 		Headers:           headers,
 		Body:              body,
-		Security:          []map[string][]string{{"apiKey": {}}},
+		Errors:            map[string]func(int, []byte, string) error{"402": newPaymentRequiredError},
+		Security:          []map[string][]string{{"bearerAuth": {}}},
 		SchemaKey:         "deliveries.create",
 		IdempotencyHeader: "Idempotency-Key",
 	}
@@ -81,11 +90,9 @@ func (s *DeliveriesService) Create(ctx context.Context, body DeliveryCreateReque
 //
 // Returns an iterator that fetches pages lazily:
 //
-//	it := client.Deliveries.List(ctx, nil)
-//	for it.Next() {
-//		item := it.Value()
+//	for item, err := range client.Deliveries.List(ctx, nil).All() {
+//		if err != nil { ... }
 //	}
-//	if err := it.Err(); err != nil { ... }
 func (s *DeliveriesService) List(ctx context.Context, params *DeliveriesListParams, opts ...RequestOption) *Iter[Delivery] {
 	query := map[string]any{}
 	if params != nil {
@@ -95,6 +102,15 @@ func (s *DeliveriesService) List(ctx context.Context, params *DeliveriesListPara
 		if params.Cursor != nil {
 			query["cursor"] = *params.Cursor
 		}
+		if params.ProjectID != nil {
+			query["project_id"] = *params.ProjectID
+		}
+		if params.Status != nil {
+			query["status"] = *params.Status
+		}
+		if params.Type != nil {
+			query["type"] = *params.Type
+		}
 		if params.TargetID != nil {
 			query["target_id"] = *params.TargetID
 		}
@@ -103,7 +119,7 @@ func (s *DeliveriesService) List(ctx context.Context, params *DeliveriesListPara
 		Method:     "GET",
 		Path:       "/deliveries",
 		Query:      query,
-		Security:   []map[string][]string{{"apiKey": {}}},
+		Security:   []map[string][]string{{"bearerAuth": {}}},
 		SchemaKey:  "deliveries.list",
 		Idempotent: true,
 	}
@@ -126,7 +142,7 @@ func (s *DeliveriesService) Get(ctx context.Context, deliveryID string, opts ...
 	req := request{
 		Method:     "GET",
 		Path:       fmt.Sprintf("/deliveries/%s", url.PathEscape(deliveryID)),
-		Security:   []map[string][]string{{"apiKey": {}}},
+		Security:   []map[string][]string{{"bearerAuth": {}}},
 		SchemaKey:  "deliveries.get",
 		Idempotent: true,
 	}
@@ -145,24 +161,30 @@ func (s *DeliveriesService) Get(ctx context.Context, deliveryID string, opts ...
 //
 // A `409 delivery_conflict` means another Target owns the requested repository directory. A `409 target_busy` means the Target is publishing; wait for it to finish.
 // A `502 follow_up_failed` means the Delivery was saved, but retiring an obsolete review or regenerating the Target failed. Get the Delivery and follow the error's retryable and suggested_action fields.
-// See [conditional writes](https://typeship.dev/docs/typeship-api#conditional-writes) for ETag and If-Match.
+// See [conditional writes] for ETag and If-Match.
 //
 // PATCH /deliveries/{delivery_id}
+//
+// [conditional writes]: https://typeship.dev/docs/typeship-api#conditional-writes
 func (s *DeliveriesService) Update(ctx context.Context, deliveryID string, body DeliveryUpdateRequest, params *DeliveriesUpdateParams, opts ...RequestOption) (*DeliveryResponse, error) {
 	headers := map[string]string{}
 	if params != nil {
 		if params.IfMatch != nil {
 			headers["If-Match"] = fmt.Sprint(*params.IfMatch)
 		}
+		if params.IdempotencyKey != nil {
+			headers["Idempotency-Key"] = fmt.Sprint(*params.IdempotencyKey)
+		}
 	}
 	req := request{
-		Method:    "PATCH",
-		Path:      fmt.Sprintf("/deliveries/%s", url.PathEscape(deliveryID)),
-		Headers:   headers,
-		Body:      body,
-		Errors:    map[string]func(int, []byte, string) error{"412": newPreconditionFailedError},
-		Security:  []map[string][]string{{"apiKey": {}}},
-		SchemaKey: "deliveries.update",
+		Method:            "PATCH",
+		Path:              fmt.Sprintf("/deliveries/%s", url.PathEscape(deliveryID)),
+		Headers:           headers,
+		Body:              body,
+		Errors:            map[string]func(int, []byte, string) error{"402": newPaymentRequiredError, "412": newPreconditionFailedError},
+		Security:          []map[string][]string{{"bearerAuth": {}}},
+		SchemaKey:         "deliveries.update",
+		IdempotencyHeader: "Idempotency-Key",
 	}
 	var out DeliveryResponse
 	if err := s.core.do(ctx, req, &out, opts...); err != nil {
@@ -176,9 +198,11 @@ func (s *DeliveriesService) Update(ctx context.Context, deliveryID string, body 
 // Removes a Delivery from its Target. Removing a repository Delivery retires the Target's open Draft pull request; removing a hosted MCP Delivery stops serving its URL. Recreating the type later allocates a new ID and, for hosted MCP, a new URL.
 //
 // A `409 target_busy` means the Target is publishing; wait for it to finish. A `502 follow_up_failed` means the Delivery was removed, but retiring an obsolete review or regenerating the Target failed.
-// See [conditional writes](https://typeship.dev/docs/typeship-api#conditional-writes) for ETag and If-Match.
+// See [conditional writes] for ETag and If-Match.
 //
 // DELETE /deliveries/{delivery_id}
+//
+// [conditional writes]: https://typeship.dev/docs/typeship-api#conditional-writes
 func (s *DeliveriesService) Delete(ctx context.Context, deliveryID string, params *DeliveriesDeleteParams, opts ...RequestOption) (*DeletedDelivery, error) {
 	headers := map[string]string{}
 	if params != nil {
@@ -190,8 +214,8 @@ func (s *DeliveriesService) Delete(ctx context.Context, deliveryID string, param
 		Method:     "DELETE",
 		Path:       fmt.Sprintf("/deliveries/%s", url.PathEscape(deliveryID)),
 		Headers:    headers,
-		Errors:     map[string]func(int, []byte, string) error{"412": newPreconditionFailedError},
-		Security:   []map[string][]string{{"apiKey": {}}},
+		Errors:     map[string]func(int, []byte, string) error{"402": newPaymentRequiredError, "412": newPreconditionFailedError},
+		Security:   []map[string][]string{{"bearerAuth": {}}},
 		SchemaKey:  "deliveries.delete",
 		Idempotent: true,
 	}
