@@ -24,7 +24,7 @@ Free includes one saved Project, all selected Targets, and the first 25 operatio
 Safety: **write** · Authentication: **required**
 
 ```go
-result, err := client.Projects.Create(ctx, typeship.CreateProjectRequest{Name: "Parcel API", Spec: typeship.SpecFields{Source: typeship.SpecSourceInputOfURL(typeship.URLSpecSourceInput{Type: "url", URL: typeship.URLSpecSourceSettingsInput{URL: "https://api.parcel.example/openapi.json"}})}, Targets: []typeship.InitialTargetFields{typeship.InitialTargetFields{Name: "Parcel CLI", Type: typeship.TargetTypeCLI, Deliveries: []typeship.DeliveryInput{typeship.DeliveryInputOfRepository(typeship.RepositoryDeliveryInput{Type: "repository", Repository: typeship.RepositoryDeliverySettingsInput{Provider: typeship.RepositoryProviderGithub, Identifier: typeship.RepositoryIdentifier("parcel-example/parcel-client"), ModulePath: typeship.Ptr("github.com/parcel-example/parcel-client"), PublishOnMerge: typeship.Ptr(false)}})}}}}, nil)
+result, err := client.Projects.Create(ctx, typeship.CreateProjectRequest{Name: "Parcel API", Spec: typeship.SpecFields{Source: typeship.SpecSourceInputOfURL(typeship.URLSpecSourceInput{Type: "url", URL: typeship.URLSpecSourceSettingsInput{Href: "https://api.parcel.example/openapi.json"}})}, Targets: []typeship.InitialTargetFields{typeship.InitialTargetFields{Name: "Parcel CLI", Type: typeship.TargetTypeCLI, Deliveries: []typeship.DeliveryInput{typeship.DeliveryInputOfRepository(typeship.RepositoryDeliveryInput{Type: "repository", Repository: typeship.RepositoryDeliverySettingsInput{Provider: typeship.RepositoryProviderGithub, Identifier: typeship.RepositoryIdentifier("parcel-example/parcel-client"), ModulePath: typeship.Ptr("github.com/parcel-example/parcel-client"), PublishOnMerge: typeship.Ptr(false)}})}}}}, nil)
 if err != nil {
 	return err
 }
@@ -254,7 +254,7 @@ See [conditional writes](https://typeship.dev/docs/typeship-api#conditional-writ
 Safety: **write** · Authentication: **required**
 
 ```go
-result, err := client.Specs.Update(ctx, "spec_2p8m4q7k1v9d6h3c", typeship.SpecUpdateRequest{Source: typeship.Ptr(typeship.SpecSourceInputOfURL(typeship.URLSpecSourceInput{Type: "url", URL: typeship.URLSpecSourceSettingsInput{URL: "https://api.parcel.example/openapi.json"}}))}, nil)
+result, err := client.Specs.Update(ctx, "spec_2p8m4q7k1v9d6h3c", typeship.SpecUpdateRequest{Source: typeship.Ptr(typeship.SpecSourceInputOfURL(typeship.URLSpecSourceInput{Type: "url", URL: typeship.URLSpecSourceSettingsInput{Href: "https://api.parcel.example/openapi.json"}}))}, nil)
 if err != nil {
 	return err
 }
@@ -1068,7 +1068,9 @@ Get a File
 
 Returns one bounded chunk of an immutable file: at most 24 KiB, as UTF-8 text or, for binary bytes, base64. When next_cursor is not null, repeat the request with cursor and concatenate the chunks in order. A file ID always returns the same bytes.
 
-Safety: **read** · Authentication: **required**
+A Package's files can also be read with its access token in `Package-Token`, until the Package expires.
+
+Safety: **read** · Authentication: **optional**
 
 ```go
 result, err := client.Files.Get(ctx, "file_4k8m2v7q1p9d5h6c", nil)
@@ -1082,32 +1084,35 @@ fmt.Println(result)
 | --- | --- | --- | --- | --- |
 | `fileID` | path | `string` | yes | — |
 | `params.Cursor` | query | `*string` | no | next_cursor from the preceding chunk of this file. |
+| `params.PackageToken` | header | `*string` | no | The access_token createPackage returned. Reads that one Package and its files without an API key until the Package expires. Not needed with an API key from the organization that created it. |
 
 Returns: `(*FileResponse, error)`
 Errors: `*BadRequestError` (400), `*UnauthorizedError` (401), `*ForbiddenError` (403), `*NotFoundError` (404), `*RateLimitError` (429), `*ServerError` (500)
 
 ## packages
 
-### `client.Packages.Generate(ctx, body, params)`
+### `client.Packages.Create(ctx, body, params)`
 
-Generate a package
+Create a Package
 
-`POST /generate`
+`POST /packages`
 
-Returns one generated package without creating a Project.
+Generates one package from a Spec without creating a Project and keeps it for 24 hours. Works without an API key.
 
-Supports [idempotent retries](https://typeship.dev/docs/typeship-api/idempotency); keyed responses include generated files in the replay cache.
+The response includes `access_token`, which reads this Package and nothing else: send it in the `Package-Token` header to getPackage, listPackageFiles, downloadPackage, and getFile. An API key from the same organization works as well. Nothing is readable after `expires_at`.
 
-Use `download.url` to save the complete ZIP, verify `download.sha256`, and extract it into an empty directory. The link expires at `download.expires_at` and grants access to anyone who has it. Generated clients supply an idempotency key automatically. `files` can be large; request `fields=["download","coverage","warnings","claim"]` for a compact response and download the ZIP instead of repeating generation to retrieve omitted files.
+Download the complete ZIP with downloadPackage, verify it against `archive.sha256`, and extract it into an empty directory. Create the Package again only to change its inputs, not to read its files again.
 
 Anonymous and Free requests include the first 25 operations. Paid plans include all operations. Anonymous requests are rate limited by IP address. Check `coverage` for omitted operations; an invalid API key returns `401`.
 
-An anonymous URL request without source headers may return `claim.url`. Sign in through that link within seven days to save the recipe as a Project.
+An anonymous request for a public URL Spec without source headers returns `claim.url`. Sign in through that link within seven days to save the Spec, type, and config as a Project.
+
+Supports [idempotent retries](https://typeship.dev/docs/typeship-api/idempotency).
 
 Safety: **write** · Authentication: **optional**
 
 ```go
-result, err := client.Packages.Generate(ctx, typeship.GenerateRequest{Spec: typeship.SpecInputOfURL(typeship.URLSpecInput{URL: "https://typeship.dev/examples/petstore/openapi.yaml"}), Target: typeship.GenerateRequestTarget{Type: typeship.TargetTypeCLI}}, nil)
+result, err := client.Packages.Create(ctx, typeship.CreatePackageRequest{Type: typeship.TargetTypeCLI, Source: typeship.SpecSourceInputOfURL(typeship.URLSpecSourceInput{Type: "url", URL: typeship.URLSpecSourceSettingsInput{Href: "https://typeship.dev/examples/petstore/openapi.yaml"}})}, nil)
 if err != nil {
 	return err
 }
@@ -1118,25 +1123,23 @@ fmt.Println(result)
 | --- | --- | --- | --- | --- |
 | `params.IdempotencyKey` | header | `*string` | no | Identifies one logical write for 24 hours. The key is scoped to the authenticated organization and operation; generation without an organization uses a hashed network identity. Retrying the same method, path, query, If-Match header, and JSON body replays the original response. Reusing the key with changed intent returns 409. After expiry the key starts a new write. |
 
-Body: `GenerateRequest` (required)
+Body: `CreatePackageRequest` (required)
 
-Returns: `(*GenerationResult, error)`
-Errors: `*BadRequestError` (400), `*UnauthorizedError` (401), `*ForbiddenError` (403), `*ConflictError` (409), `*PayloadTooLargeError` (413), `*UnprocessableEntityError` (422), `*RateLimitError` (429), `*ServerError` (500), `*APIResponseError` (default)
+Returns: `(*PackageCreateResponse, error)`
+Errors: `*BadRequestError` (400), `*UnauthorizedError` (401), `*ForbiddenError` (403), `*ConflictError` (409), `*PayloadTooLargeError` (413), `*UnprocessableEntityError` (422), `*RateLimitError` (429), `*ServerError` (500)
 
-### `client.Packages.Download(ctx, params)`
+### `client.Packages.Get(ctx, packageID, params)`
 
-Download a generated package
+Get a Package
 
-`GET /generate/download`
+`GET /packages/{package_id}`
 
-Download the complete ZIP referenced by the `download.url` that `generatePackage` returns. Pass the token from that URL. No API key is needed; the token grants access only to that exact package until its replay window expires. Keep the token private.
+Returns one Package until it expires. Send the Package's access token in `Package-Token`, or an API key from the organization that created it.
 
-The response is the ZIP's binary bytes; save them to a file. Verify the ZIP against `download.sha256` before extracting it into an empty directory. Expired or invalid tokens return `404`; a new generation creates a new download.
-
-Safety: **read** · Authentication: **none**
+Safety: **read** · Authentication: **optional**
 
 ```go
-result, err := client.Packages.Download(ctx, typeship.PackagesDownloadParams{Token: "parcel_download_example_token_1234567890123"})
+result, err := client.Packages.Get(ctx, "pkg_8m3q7v1k5p2d9h4c", nil)
 if err != nil {
 	return err
 }
@@ -1145,10 +1148,68 @@ fmt.Println(result)
 
 | Parameter | In | Type | Required | Description |
 | --- | --- | --- | --- | --- |
-| `params.Token` | query | `string` | yes | Private download token from download.url in the generation result. |
+| `packageID` | path | `string` | yes | — |
+| `params.PackageToken` | header | `*string` | no | The access_token createPackage returned. Reads that one Package and its files without an API key until the Package expires. Not needed with an API key from the organization that created it. |
+
+Returns: `(*PackageResponse, error)`
+Errors: `*BadRequestError` (400), `*UnauthorizedError` (401), `*ForbiddenError` (403), `*NotFoundError` (404), `*RateLimitError` (429), `*ServerError` (500)
+
+### `client.Packages.Download(ctx, packageID, params)`
+
+Download a Package
+
+`GET /packages/{package_id}/download`
+
+Returns the Package's files as one ZIP with package-relative paths. Save the bytes to a file, verify them against `archive.sha256`, and extract into an empty directory. Reading does not generate again or extend `expires_at`.
+
+Safety: **read** · Authentication: **optional**
+
+```go
+result, err := client.Packages.Download(ctx, "pkg_8m3q7v1k5p2d9h4c", nil)
+if err != nil {
+	return err
+}
+fmt.Println(result)
+```
+
+| Parameter | In | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| `packageID` | path | `string` | yes | — |
+| `params.PackageToken` | header | `*string` | no | The access_token createPackage returned. Reads that one Package and its files without an API key until the Package expires. Not needed with an API key from the organization that created it. |
 
 Returns: `([]byte, error)`
-Errors: `*BadRequestError` (400), `*NotFoundError` (404), `*RateLimitError` (429), `*ServerError` (500)
+Errors: `*BadRequestError` (400), `*UnauthorizedError` (401), `*ForbiddenError` (403), `*NotFoundError` (404), `*RateLimitError` (429), `*ServerError` (500)
+
+## packages.files
+
+### `client.Packages.Files.List(ctx, packageID, params)`
+
+List a Package's files
+
+`GET /packages/{package_id}/files`
+
+Lists the Package's files, ordered by path, without content. Read a file with getFile and the same credential, or download every file at once with downloadPackage.
+
+Safety: **read** · Authentication: **optional**
+
+```go
+for item, err := range client.Packages.Files.List(ctx, "pkg_8m3q7v1k5p2d9h4c", nil).All() {
+	if err != nil {
+		return err
+	}
+	fmt.Println(item)
+}
+```
+
+| Parameter | In | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| `packageID` | path | `string` | yes | — |
+| `params.Limit` | query | `*int64` | no | Maximum number of resources to return. Omit for 20; otherwise supply base-10 digits representing an integer from 1 to 100. Empty, malformed, or out-of-range values return 400 input_invalid. List query parameters must appear only once; repeated or unrecognized parameters return 400 query_param_invalid. |
+| `params.Cursor` | query | `*string` | no | Opaque cursor from the preceding page's next_cursor. Valid only for the same organization, operation, filters, and ordering that issued it. Omit to start at the first page. Empty or malformed cursors, and cursors issued for different filters, return 400 cursor_invalid; start again from the first page. Repeated cursors return 400 query_param_invalid. The page limit may change between requests. |
+| `params.PackageToken` | header | `*string` | no | The access_token createPackage returned. Reads that one Package and its files without an API key until the Package expires. Not needed with an API key from the organization that created it. |
+
+Returns: `*Iter[File]` — auto-paginating (`for item, err := range ....All()` walks every page)
+Errors: `*BadRequestError` (400), `*UnauthorizedError` (401), `*ForbiddenError` (403), `*NotFoundError` (404), `*RateLimitError` (429), `*ServerError` (500)
 
 ## organization
 
