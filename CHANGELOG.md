@@ -3,16 +3,24 @@
 
 
 
-## 0.27.0 (2026-12-10) (274 breaking)
+## 0.27.0 (2026-12-10) (276 breaking)
 
 ### Added
 - `specs.list()`: GET `/specs`
 - `specRevisions.files.list()`: GET `/spec-revisions/{spec_revision_id}/files`
 - `generations.files.list()`: GET `/generations/{generation_id}/files`
+- `authenticationChecks.list()`: GET `/authentication-checks`
+- `authenticationChecks.create()`: POST `/authentication-checks`
+- `authenticationChecks.get()`: GET `/authentication-checks/{authentication_check_id}`
+- `hostedOrigins.list()`: GET `/hosted-origins`
+- `hostedOrigins.get()`: GET `/hosted-origins/{hosted_origin_id}`
+- `hostedOrigins.verify()`: POST `/hosted-origins/{hosted_origin_id}/verify`
 - `drafts.files.list()`: GET `/drafts/{draft_id}/files`
 - `packages.create()`: POST `/packages`
 - `packages.get()`: GET `/packages/{package_id}`
 - `packages.files.list()`: GET `/packages/{package_id}/files`
+- `repositories.list()`: GET `/repositories`
+- `apiKeys.create()`: POST `/api-keys`
 
 ### Removed (breaking)
 - `specRevisions.listFiles()`: GET `/spec-revisions/{spec_revision_id}/files`
@@ -74,6 +82,7 @@
   - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.request\_id removed \(was RequestId\)
   - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
+  - `return-type-changed`: response.icon\_url added: string \| null \(required\)
   - `documentation-changed`: summary or description changed
   - `error-schema-changed`: error 400 intersection added: \{ errors: ErrorDetail\[\]; \}
   - `error-schema-changed`: error 400 intersection added: ResponseMetadata
@@ -155,6 +164,7 @@
   - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.request\_id removed \(was RequestId\)
   - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
+  - `return-type-changed`: response.icon\_url added: string \| null \(required\)
   - **breaking** `error-added`: 400: BadRequestError
   - `error-schema-changed`: error 401 intersection added: \{ errors: ErrorDetail\[\]; \}
   - `error-schema-changed`: error 401 intersection added: ResponseMetadata
@@ -211,6 +221,7 @@
   - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.request\_id removed \(was RequestId\)
   - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
+  - `return-type-changed`: response.icon\_url added: string \| null \(required\)
   - `error-schema-changed`: error 400 intersection added: \{ errors: ErrorDetail\[\]; \}
   - `error-schema-changed`: error 400 intersection added: ResponseMetadata
   - **breaking** `error-schema-changed`: error 400.errors removed \(was ErrorDetail\[\]\)
@@ -295,7 +306,8 @@
   - **breaking** `error-schema-changed`: error 502.errors removed \(was ErrorDetail\[\]\)
   - **breaking** `error-schema-changed`: error 502.request\_id removed \(was RequestId\)
 - `projects.generate()`
-  - `return-type-changed`: response intersection added: \{ object: ListObject; data: Generation\[\]; /\*\* Always fals...
+  - **breaking** `return-type-changed`: response type changed: GenerationBatch -&gt; GenerationList
+  - `return-type-changed`: response intersection added: \{ object: ListObject; data: Generation\[\]; /\*\* Whether ano...
   - `return-type-changed`: response intersection added: ResponseMetadata
   - **breaking** `return-type-changed`: response.data removed \(was Generation\[\]\)
   - **breaking** `return-type-changed`: response.request\_id removed \(was RequestId\)
@@ -344,7 +356,9 @@
   - **breaking** `error-schema-changed`: error 502.errors removed \(was ErrorDetail\[\]\)
   - **breaking** `error-schema-changed`: error 502.request\_id removed \(was RequestId\)
 - `specs.get()`
+  - `param-added`: request parameter.include added: Array&lt;"authentication"&gt; \(optional\)
   - **breaking** `return-type-changed`: response type changed: Spec -&gt; SpecResponse
+  - `return-type-changed`: response intersection added: \{ authentication?: SpecAuthentication; \}
   - `return-type-changed`: response intersection added: ResponseMetadata
   - `return-type-changed`: response intersection added: Spec
   - **breaking** `return-type-changed`: response.created\_at removed \(was string\)
@@ -359,6 +373,7 @@
   - **breaking** `return-type-changed`: response.revision\_latest\_id removed \(was SpecRevisionId \| null\)
   - **breaking** `return-type-changed`: response.source removed \(was SpecSource\)
   - **breaking** `return-type-changed`: response.updated\_at removed \(was string\)
+  - `documentation-changed`: summary or description changed
   - **breaking** `error-added`: 400: BadRequestError
   - `error-schema-changed`: error 401 intersection added: \{ errors: ErrorDetail\[\]; \}
   - `error-schema-changed`: error 401 intersection added: ResponseMetadata
@@ -603,6 +618,7 @@
   - **breaking** `return-type-changed`: response.request\_id removed \(was RequestId\)
   - `return-type-changed`: response.type enum value removed: "go\_cli"
   - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
+  - `return-type-changed`: response intersection added: \{ authentication?: TargetAuthentication; \}
   - `documentation-changed`: summary or description changed
   - `error-schema-changed`: error 400 intersection added: \{ errors: ErrorDetail\[\]; \}
   - `error-schema-changed`: error 400 intersection added: ResponseMetadata
@@ -675,6 +691,7 @@
   - **breaking** `error-schema-changed`: error 500.errors removed \(was ErrorDetail\[\]\)
   - **breaking** `error-schema-changed`: error 500.request\_id removed \(was RequestId\)
 - `targets.get()`
+  - `param-added`: request parameter.include added: Array&lt;"authentication"&gt; \(optional\)
   - **breaking** `return-type-changed`: response.checks type changed: TargetChecksResponse -&gt; TargetChecks
   - **breaking** `return-type-changed`: response.config.auth.environments.\* type changed: TargetAuthenticationEnvironmentResponse -&gt; TargetAuthenticationEnvironment
   - **breaking** `return-type-changed`: response.config.cli.update\_notice removed \(was boolean\)
@@ -697,6 +714,8 @@
   - **breaking** `return-type-changed`: response.request\_id removed \(was RequestId\)
   - `return-type-changed`: response.type enum value removed: "go\_cli"
   - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
+  - `return-type-changed`: response intersection added: \{ authentication?: TargetAuthentication; \}
+  - `documentation-changed`: summary or description changed
   - **breaking** `error-added`: 400: BadRequestError
   - `error-schema-changed`: error 401 intersection added: \{ errors: ErrorDetail\[\]; \}
   - `error-schema-changed`: error 401 intersection added: ResponseMetadata
@@ -754,6 +773,7 @@
   - **breaking** `return-type-changed`: response.request\_id removed \(was RequestId\)
   - `return-type-changed`: response.type enum value removed: "go\_cli"
   - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
+  - `return-type-changed`: response intersection added: \{ authentication?: TargetAuthentication; \}
   - `documentation-changed`: summary or description changed
   - `error-schema-changed`: error 400 intersection added: \{ errors: ErrorDetail\[\]; \}
   - `error-schema-changed`: error 400 intersection added: ResponseMetadata
@@ -806,6 +826,7 @@
   - **breaking** `return-type-changed`: response.id removed \(was TargetId\)
   - **breaking** `return-type-changed`: response.object removed \(was "target" \| \(string &amp; \{\}\)\)
   - **breaking** `return-type-changed`: response.request\_id removed \(was RequestId\)
+  - `documentation-changed`: summary or description changed
   - `error-schema-changed`: error 400 intersection added: \{ errors: ErrorDetail\[\]; \}
   - `error-schema-changed`: error 400 intersection added: ResponseMetadata
   - **breaking** `error-schema-changed`: error 400.errors removed \(was ErrorDetail\[\]\)
@@ -838,6 +859,7 @@
   - `error-schema-changed`: error 500 intersection added: ResponseMetadata
   - **breaking** `error-schema-changed`: error 500.errors removed \(was ErrorDetail\[\]\)
   - **breaking** `error-schema-changed`: error 500.request\_id removed \(was RequestId\)
+  - **breaking** `error-added`: 502: BadGatewayError
 - `targets.adopt()`
   - **breaking** `return-type-changed`: response.approvals\[\].approved\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.approvals\[\].approved\_sha type changed: string -&gt; GitSha
@@ -851,7 +873,8 @@
   - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.import\_provenance.imported\_at type changed: string \| null -&gt; Date \| null
   - **breaking** `return-type-changed`: response.publications\[\].created\_at type changed: string -&gt; Date
-  - `return-type-changed`: response.publications\[\].errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `return-type-changed`: response.publications\[\].errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator", "resource\_has\_dependencies"
+  - **breaking** `return-type-changed`: response.publications\[\].errors\[\].code enum values added: "credential\_unsupported", "origin\_unreachable", "relay\_session\_full"
   - **breaking** `return-type-changed`: response.publications\[\].finished\_at type changed: string \| null -&gt; Date \| null
   - **breaking** `return-type-changed`: response.publications\[\].started\_at type changed: string \| null -&gt; Date \| null
   - **breaking** `return-type-changed`: response.publications\[\].updated\_at type changed: string -&gt; Date
@@ -1126,9 +1149,12 @@
   - `return-type-changed`: response.coverage.omitted\_count added: number \(required\)
   - `return-type-changed`: response.coverage.total\_count added: number \(required\)
   - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
-  - `return-type-changed`: response.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `return-type-changed`: response.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator", "resource\_has\_dependencies"
+  - **breaking** `return-type-changed`: response.errors\[\].code enum values added: "credential\_unsupported", "origin\_unreachable", "relay\_session\_full"
   - `return-type-changed`: response.type enum value removed: "go\_cli"
   - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
+  - `return-type-changed`: response.client\_name added: string \| null \(required\)
+  - `return-type-changed`: response.spec added: SpecSummary \| null \(required\)
   - **breaking** `error-added`: 400: BadRequestError
   - `error-schema-changed`: error 401 intersection added: \{ errors: ErrorDetail\[\]; \}
   - `error-schema-changed`: error 401 intersection added: ResponseMetadata
@@ -1152,6 +1178,7 @@
   - **breaking** `error-schema-changed`: error 500.request\_id removed \(was RequestId\)
 - `generations.list()`
   - `param-added`: request parameter.type added: TargetType \(optional\)
+  - `param-added`: request parameter.trigger added: GenerationTrigger \(optional\)
   - `return-type-changed`: response intersection added: \{ object: ListObject; data: Generation\[\]; /\*\* Whether ano...
   - `return-type-changed`: response intersection added: ResponseMetadata
   - **breaking** `return-type-changed`: response.data removed \(was Generation\[\]\)
@@ -1228,7 +1255,8 @@
   - **breaking** `return-type-changed`: response.conflicts removed \(was DraftConflicts \| null\)
   - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.customized\_files removed \(was number \| null\)
-  - `return-type-changed`: response.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `return-type-changed`: response.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator", "resource\_has\_dependencies"
+  - **breaking** `return-type-changed`: response.errors\[\].code enum values added: "credential\_unsupported", "origin\_unreachable", "relay\_session\_full"
   - **breaking** `return-type-changed`: response.head\_sha variant added: GitSha
   - **breaking** `return-type-changed`: response.head\_sha variant added: null
   - **breaking** `return-type-changed`: response.history\_recovery.default\_sha type changed: string -&gt; GitSha
@@ -1242,7 +1270,10 @@
   - **breaking** `return-type-changed`: response.version removed \(was DraftVersion \| null\)
   - `return-type-changed`: response.conflict\_count added: number \(required\)
   - `return-type-changed`: response.conflict\_decided\_count added: number \(required\)
+  - `return-type-changed`: response.customization added: DraftCustomization \| null \(required\)
   - `return-type-changed`: response.customized\_file\_count added: number \| null \(required\)
+  - `return-type-changed`: response.release\_required added: boolean \(required\)
+  - `return-type-changed`: response.summary added: string \| null \(required\)
   - `return-type-changed`: response.version\_bump\_required added: \("major" \| "minor" \| "patch" \| null\) \| \(string &amp; \{\}\) \| null \(required\)
   - `return-type-changed`: response.version\_correct added: boolean \| null \(required\)
   - `return-type-changed`: response.version\_previous added: string \| null \(required\)
@@ -1278,7 +1309,8 @@
   - **breaking** `return-type-changed`: response.conflicts removed \(was DraftConflicts \| null\)
   - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.customized\_files removed \(was number \| null\)
-  - `return-type-changed`: response.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `return-type-changed`: response.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator", "resource\_has\_dependencies"
+  - **breaking** `return-type-changed`: response.errors\[\].code enum values added: "credential\_unsupported", "origin\_unreachable", "relay\_session\_full"
   - **breaking** `return-type-changed`: response.head\_sha variant added: GitSha
   - **breaking** `return-type-changed`: response.head\_sha variant added: null
   - **breaking** `return-type-changed`: response.history\_recovery.default\_sha type changed: string -&gt; GitSha
@@ -1292,7 +1324,10 @@
   - **breaking** `return-type-changed`: response.version removed \(was DraftVersion \| null\)
   - `return-type-changed`: response.conflict\_count added: number \(required\)
   - `return-type-changed`: response.conflict\_decided\_count added: number \(required\)
+  - `return-type-changed`: response.customization added: DraftCustomization \| null \(required\)
   - `return-type-changed`: response.customized\_file\_count added: number \| null \(required\)
+  - `return-type-changed`: response.release\_required added: boolean \(required\)
+  - `return-type-changed`: response.summary added: string \| null \(required\)
   - `return-type-changed`: response.version\_bump\_required added: \("major" \| "minor" \| "patch" \| null\) \| \(string &amp; \{\}\) \| null \(required\)
   - `return-type-changed`: response.version\_correct added: boolean \| null \(required\)
   - `return-type-changed`: response.version\_previous added: string \| null \(required\)
@@ -1354,7 +1389,8 @@
   - **breaking** `return-type-changed`: response.conflicts removed \(was DraftConflicts \| null\)
   - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.customized\_files removed \(was number \| null\)
-  - `return-type-changed`: response.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `return-type-changed`: response.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator", "resource\_has\_dependencies"
+  - **breaking** `return-type-changed`: response.errors\[\].code enum values added: "credential\_unsupported", "origin\_unreachable", "relay\_session\_full"
   - **breaking** `return-type-changed`: response.head\_sha variant added: GitSha
   - **breaking** `return-type-changed`: response.head\_sha variant added: null
   - **breaking** `return-type-changed`: response.history\_recovery.default\_sha type changed: string -&gt; GitSha
@@ -1368,7 +1404,10 @@
   - **breaking** `return-type-changed`: response.version removed \(was DraftVersion \| null\)
   - `return-type-changed`: response.conflict\_count added: number \(required\)
   - `return-type-changed`: response.conflict\_decided\_count added: number \(required\)
+  - `return-type-changed`: response.customization added: DraftCustomization \| null \(required\)
   - `return-type-changed`: response.customized\_file\_count added: number \| null \(required\)
+  - `return-type-changed`: response.release\_required added: boolean \(required\)
+  - `return-type-changed`: response.summary added: string \| null \(required\)
   - `return-type-changed`: response.version\_bump\_required added: \("major" \| "minor" \| "patch" \| null\) \| \(string &amp; \{\}\) \| null \(required\)
   - `return-type-changed`: response.version\_correct added: boolean \| null \(required\)
   - `return-type-changed`: response.version\_previous added: string \| null \(required\)
@@ -1413,7 +1452,8 @@
   - **breaking** `return-type-changed`: response.conflicts removed \(was DraftConflicts \| null\)
   - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.customized\_files removed \(was number \| null\)
-  - `return-type-changed`: response.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `return-type-changed`: response.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator", "resource\_has\_dependencies"
+  - **breaking** `return-type-changed`: response.errors\[\].code enum values added: "credential\_unsupported", "origin\_unreachable", "relay\_session\_full"
   - **breaking** `return-type-changed`: response.head\_sha variant added: GitSha
   - **breaking** `return-type-changed`: response.head\_sha variant added: null
   - **breaking** `return-type-changed`: response.history\_recovery.default\_sha type changed: string -&gt; GitSha
@@ -1427,7 +1467,10 @@
   - **breaking** `return-type-changed`: response.version removed \(was DraftVersion \| null\)
   - `return-type-changed`: response.conflict\_count added: number \(required\)
   - `return-type-changed`: response.conflict\_decided\_count added: number \(required\)
+  - `return-type-changed`: response.customization added: DraftCustomization \| null \(required\)
   - `return-type-changed`: response.customized\_file\_count added: number \| null \(required\)
+  - `return-type-changed`: response.release\_required added: boolean \(required\)
+  - `return-type-changed`: response.summary added: string \| null \(required\)
   - `return-type-changed`: response.version\_bump\_required added: \("major" \| "minor" \| "patch" \| null\) \| \(string &amp; \{\}\) \| null \(required\)
   - `return-type-changed`: response.version\_correct added: boolean \| null \(required\)
   - `return-type-changed`: response.version\_previous added: string \| null \(required\)
@@ -1507,7 +1550,8 @@
   - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.import\_provenance.imported\_at type changed: string \| null -&gt; Date \| null
   - **breaking** `return-type-changed`: response.publications\[\].created\_at type changed: string -&gt; Date
-  - `return-type-changed`: response.publications\[\].errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `return-type-changed`: response.publications\[\].errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator", "resource\_has\_dependencies"
+  - **breaking** `return-type-changed`: response.publications\[\].errors\[\].code enum values added: "credential\_unsupported", "origin\_unreachable", "relay\_session\_full"
   - **breaking** `return-type-changed`: response.publications\[\].finished\_at type changed: string \| null -&gt; Date \| null
   - **breaking** `return-type-changed`: response.publications\[\].started\_at type changed: string \| null -&gt; Date \| null
   - **breaking** `return-type-changed`: response.publications\[\].updated\_at type changed: string -&gt; Date
@@ -1548,7 +1592,8 @@
   - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.import\_provenance.imported\_at type changed: string \| null -&gt; Date \| null
   - **breaking** `return-type-changed`: response.publications\[\].created\_at type changed: string -&gt; Date
-  - `return-type-changed`: response.publications\[\].errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `return-type-changed`: response.publications\[\].errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator", "resource\_has\_dependencies"
+  - **breaking** `return-type-changed`: response.publications\[\].errors\[\].code enum values added: "credential\_unsupported", "origin\_unreachable", "relay\_session\_full"
   - **breaking** `return-type-changed`: response.publications\[\].finished\_at type changed: string \| null -&gt; Date \| null
   - **breaking** `return-type-changed`: response.publications\[\].started\_at type changed: string \| null -&gt; Date \| null
   - **breaking** `return-type-changed`: response.publications\[\].updated\_at type changed: string -&gt; Date
@@ -1679,6 +1724,7 @@
   - **breaking** `return-type-changed`: response.next\_cursor removed \(was string \| null\)
   - **breaking** `return-type-changed`: response.object removed \(was ListObject\)
   - **breaking** `return-type-changed`: response.request\_id removed \(was RequestId\)
+  - `documentation-changed`: summary or description changed
   - `error-schema-changed`: error 400 intersection added: \{ errors: ErrorDetail\[\]; \}
   - `error-schema-changed`: error 400 intersection added: ResponseMetadata
   - **breaking** `error-schema-changed`: error 400.errors removed \(was ErrorDetail\[\]\)
@@ -1730,6 +1776,7 @@
   - **breaking** `return-type-changed`: response.last\_used\_at type changed: string \| null -&gt; Date \| null
   - **breaking** `return-type-changed`: response.request\_id removed \(was RequestId\)
   - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
+  - `documentation-changed`: summary or description changed
   - `error-schema-changed`: error 400 intersection added: \{ errors: ErrorDetail\[\]; \}
   - `error-schema-changed`: error 400 intersection added: ResponseMetadata
   - **breaking** `error-schema-changed`: error 400.errors removed \(was ErrorDetail\[\]\)
@@ -1901,6 +1948,7 @@
 - **Breaking:** SDK declaration `ErrorCodeDependencySelf` removed
 - **Breaking:** SDK declaration `ErrorCodeDependencyUnreleased` removed
 - **Breaking:** SDK declaration `ErrorCodeDependencyWrongGenerator` removed
+- **Breaking:** SDK declaration `ErrorCodeResourceHasDependencies` removed
 - **Breaking:** SDK declaration `FailOn` removed
 - **Breaking:** SDK declaration `FailOnError` removed
 - **Breaking:** SDK declaration `FailOnNever` removed
@@ -1914,6 +1962,7 @@
 - **Breaking:** SDK declaration `GeneratedFileMode100644` removed
 - **Breaking:** SDK declaration `GeneratedFileMode100755` removed
 - SDK declaration `Generation.Type` changed
+- **Breaking:** SDK declaration `GenerationBatch` removed
 - **Breaking:** SDK declaration `GenerationCoverage.Generated` removed
 - **Breaking:** SDK declaration `GenerationCoverage.Omitted` removed
 - **Breaking:** SDK declaration `GenerationCoverage.Total` removed
@@ -1974,6 +2023,7 @@
 - **Breaking:** SDK declaration `ProjectConfigResponse` removed
 - **Breaking:** SDK declaration `ProjectConfigResponsePaginationValue` removed
 - SDK declaration `ProjectResponse.Config` changed
+- SDK declaration `ProjectsService.Generate` changed
 - **Breaking:** SDK declaration `ReadmeBehaviorParams` removed
 - **Breaking:** SDK declaration `ReadmeBehaviorResponse` removed
 - SDK declaration `Release.CommitSha` changed
@@ -2043,6 +2093,7 @@
 - SDK declaration `TargetResponse.Type` changed
 - SDK declaration `TargetUpdateRequest.Checks` changed
 - SDK declaration `TargetUpdateRequest.Config` changed
+- SDK declaration `TargetsService.Get` changed
 - **Breaking:** SDK declaration `URLSpecInput` removed
 - **Breaking:** SDK declaration `URLSpecRevisionSourceURL.URL` removed
 - **Breaking:** SDK declaration `URLSpecSourceSettings.URL` removed
@@ -2059,6 +2110,45 @@
 - SDK declaration `APIError.SuggestedAction` added
 - SDK declaration `APIError.Type` added
 - SDK declaration `APIErrorEntry` added
+- SDK declaration `APIKeyCreateRequest` added
+- SDK declaration `APIKeyCreateResponse` added
+- SDK declaration `APIKeysService.Create` added
+- SDK declaration `AuthenticationCheck` added
+- SDK declaration `AuthenticationCheckCreateRequest` added
+- SDK declaration `AuthenticationCheckCreateRequestCredentialsValue` added
+- SDK declaration `AuthenticationCheckCreateRequestCredentialsValueOfString` added
+- SDK declaration `AuthenticationCheckCreateRequestCredentialsValueOfVariant2` added
+- SDK declaration `AuthenticationCheckCreateRequestCredentialsValueVariant2` added
+- SDK declaration `AuthenticationCheckCreateRequestExpectationsItem` added
+- SDK declaration `AuthenticationCheckCreateResponse` added
+- SDK declaration `AuthenticationCheckCreateResponseBrowser` added
+- SDK declaration `AuthenticationCheckCreateResponseFailure` added
+- SDK declaration `AuthenticationCheckCreateResponseIdentitiesItem` added
+- SDK declaration `AuthenticationCheckFailure` added
+- SDK declaration `AuthenticationCheckFailureReason` added
+- SDK declaration `AuthenticationCheckFailureReasonAnonymousAccess` added
+- SDK declaration `AuthenticationCheckFailureReasonAnonymousCheckFailed` added
+- SDK declaration `AuthenticationCheckFailureReasonBrowserLoginFailed` added
+- SDK declaration `AuthenticationCheckFailureReasonCredentialRejected` added
+- SDK declaration `AuthenticationCheckFailureReasonExpired` added
+- SDK declaration `AuthenticationCheckFailureReasonIdentityMismatch` added
+- SDK declaration `AuthenticationCheckFailureReasonRequestFailed` added
+- SDK declaration `AuthenticationCheckFailureReasonSettingsChanged` added
+- SDK declaration `AuthenticationCheckID` added
+- SDK declaration `AuthenticationCheckIdentitiesItem` added
+- SDK declaration `AuthenticationCheckList` added
+- SDK declaration `AuthenticationCheckResponse` added
+- SDK declaration `AuthenticationCheckResponseFailure` added
+- SDK declaration `AuthenticationCheckResponseIdentitiesItem` added
+- SDK declaration `AuthenticationCheckStatus` added
+- SDK declaration `AuthenticationCheckStatusFailed` added
+- SDK declaration `AuthenticationCheckStatusPassed` added
+- SDK declaration `AuthenticationCheckStatusRunning` added
+- SDK declaration `AuthenticationCheckType` added
+- SDK declaration `AuthenticationCheckTypeBrowser` added
+- SDK declaration `AuthenticationCheckTypeCredentials` added
+- SDK declaration `AuthenticationChecksListParams` added
+- SDK declaration `AuthenticationChecksService` added
 - SDK declaration `AuthenticationConfigCredentialVariablesValue.AsAny` added
 - SDK declaration `AuthenticationConfigCredentialVariablesValue.AsBasicCredentialVariables` added
 - SDK declaration `AuthenticationConfigCredentialVariablesValue.FromBasicCredentialVariables` added
@@ -2070,9 +2160,16 @@
 - SDK declaration `AuthenticationConfigInputCredentialVariablesValueOfBasicCredentialVariablesInput` added
 - SDK declaration `AuthenticationConfigInputCredentialVariablesValueOfString` added
 - SDK declaration `AuthenticationEnvironmentInput` added
+- SDK declaration `AuthenticationIdentityType` added
+- SDK declaration `AuthenticationIdentityTypeAccount` added
+- SDK declaration `AuthenticationIdentityTypeOrganization` added
+- SDK declaration `AuthenticationIdentityTypeUser` added
 - SDK declaration `BasicCredentialVariables` added
 - SDK declaration `BasicCredentialVariablesInput` added
 - SDK declaration `CLIBehaviorInput` added
+- SDK declaration `Client.AuthenticationChecks` added
+- SDK declaration `Client.HostedOrigins` added
+- SDK declaration `Client.Repositories` added
 - SDK declaration `CompatibilityApprovalSourceDraftPullRequest` added
 - SDK declaration `CompatibilityApprovalSourceSourcePullRequest` added
 - SDK declaration `Config.Naming` added
@@ -2106,7 +2203,10 @@
 - SDK declaration `DeliveryResponse.UnmarshalJSON` added
 - SDK declaration `Draft.ConflictCount` added
 - SDK declaration `Draft.ConflictDecidedCount` added
+- SDK declaration `Draft.Customization` added
 - SDK declaration `Draft.CustomizedFileCount` added
+- SDK declaration `Draft.ReleaseRequired` added
+- SDK declaration `Draft.Summary` added
 - SDK declaration `Draft.VersionBumpRequired` added
 - SDK declaration `Draft.VersionCorrect` added
 - SDK declaration `Draft.VersionPrevious` added
@@ -2120,6 +2220,18 @@
 - SDK declaration `DraftConflictDecisionOfDelete` added
 - SDK declaration `DraftConflictDecisionOfKeep` added
 - SDK declaration `DraftContentDecision` added
+- SDK declaration `DraftCustomization` added
+- SDK declaration `DraftCustomizationConflictStage` added
+- SDK declaration `DraftCustomizationConflictStageDefaultSync` added
+- SDK declaration `DraftCustomizationConflictStageDraftRecovery` added
+- SDK declaration `DraftCustomizationConflictStageGeneration` added
+- SDK declaration `DraftCustomizationStatus` added
+- SDK declaration `DraftCustomizationStatusActionRequired` added
+- SDK declaration `DraftCustomizationStatusFailed` added
+- SDK declaration `DraftCustomizationStatusMerged` added
+- SDK declaration `DraftCustomizationStatusReady` added
+- SDK declaration `DraftCustomizationStatusRunning` added
+- SDK declaration `DraftCustomizationStatusSuperseded` added
 - SDK declaration `DraftDeleteDecision` added
 - SDK declaration `DraftKeepDecision` added
 - SDK declaration `DraftKeepDecisionKeep` added
@@ -2127,7 +2239,10 @@
 - SDK declaration `DraftKeepDecisionKeepYours` added
 - SDK declaration `DraftResponse.ConflictCount` added
 - SDK declaration `DraftResponse.ConflictDecidedCount` added
+- SDK declaration `DraftResponse.Customization` added
 - SDK declaration `DraftResponse.CustomizedFileCount` added
+- SDK declaration `DraftResponse.ReleaseRequired` added
+- SDK declaration `DraftResponse.Summary` added
 - SDK declaration `DraftResponse.VersionBumpRequired` added
 - SDK declaration `DraftResponse.VersionCorrect` added
 - SDK declaration `DraftResponse.VersionPrevious` added
@@ -2148,20 +2263,25 @@
 - SDK declaration `Encoding` added
 - SDK declaration `EncodingBase64` added
 - SDK declaration `EncodingUTF8` added
+- SDK declaration `ErrorCodeCredentialUnsupported` added
+- SDK declaration `ErrorCodeOriginUnreachable` added
+- SDK declaration `ErrorCodeRelaySessionFull` added
 - SDK declaration `FileChange` added
 - SDK declaration `FileChangeAdded` added
 - SDK declaration `FileChangeDeleted` added
 - SDK declaration `FileChangeEdited` added
 - SDK declaration `FileChangeModeChanged` added
 - SDK declaration `FilesGetParams.PackageToken` added
-- SDK declaration `GenerationBatch.HasMore` added
-- SDK declaration `GenerationBatch.NextCursor` added
-- SDK declaration `GenerationBatch.Object` added
+- SDK declaration `Generation.ClientName` added
+- SDK declaration `Generation.Spec` added
 - SDK declaration `GenerationCoverage.GeneratedCount` added
 - SDK declaration `GenerationCoverage.OmittedCount` added
 - SDK declaration `GenerationCoverage.TotalCount` added
+- SDK declaration `GenerationResponse.ClientName` added
+- SDK declaration `GenerationResponse.Spec` added
 - SDK declaration `GenerationsFilesListParams` added
 - SDK declaration `GenerationsFilesService` added
+- SDK declaration `GenerationsListParams.Trigger` added
 - SDK declaration `GenerationsListParams.Type` added
 - SDK declaration `GenerationsService.Files` added
 - SDK declaration `GitSha` added
@@ -2169,6 +2289,24 @@
 - SDK declaration `GraphqlSettingsInput` added
 - SDK declaration `GraphqlSettingsInputEnvironmentsItem` added
 - SDK declaration `HostedMCPDeliveryResponse` added
+- SDK declaration `HostedOrigin` added
+- SDK declaration `HostedOriginID` added
+- SDK declaration `HostedOriginList` added
+- SDK declaration `HostedOriginResponse` added
+- SDK declaration `HostedOriginResponseVerification` added
+- SDK declaration `HostedOriginResponseVerificationDNS` added
+- SDK declaration `HostedOriginResponseVerificationFile` added
+- SDK declaration `HostedOriginStatus` added
+- SDK declaration `HostedOriginStatusActionRequired` added
+- SDK declaration `HostedOriginStatusActive` added
+- SDK declaration `HostedOriginType` added
+- SDK declaration `HostedOriginTypeAPI` added
+- SDK declaration `HostedOriginTypeIssuer` added
+- SDK declaration `HostedOriginVerification` added
+- SDK declaration `HostedOriginVerificationDNS` added
+- SDK declaration `HostedOriginVerificationFile` added
+- SDK declaration `HostedOriginsListParams` added
+- SDK declaration `HostedOriginsService` added
 - SDK declaration `IdentityVerificationInput` added
 - SDK declaration `InitialTargetFields` added
 - SDK declaration `InlineSpecSourceInput` added
@@ -2194,6 +2332,8 @@
 - SDK declaration `OAuthApplicationInput` added
 - SDK declaration `OAuthServerInput` added
 - SDK declaration `OrganizationResponse` added
+- SDK declaration `OrganizationResponseGithub` added
+- SDK declaration `OrganizationResponseLimits` added
 - SDK declaration `OrganizationResponsePlan` added
 - SDK declaration `OrganizationResponsePlanEnterprise` added
 - SDK declaration `OrganizationResponsePlanFree` added
@@ -2207,11 +2347,6 @@
 - SDK declaration `PackageIdentity` added
 - SDK declaration `PackageIdentityInput` added
 - SDK declaration `PackageResponse` added
-- SDK declaration `PackageSpec` added
-- SDK declaration `PackageSpecOpenapiVersion` added
-- SDK declaration `PackageSpecOpenapiVersion20` added
-- SDK declaration `PackageSpecOpenapiVersion30` added
-- SDK declaration `PackageSpecOpenapiVersion31` added
 - SDK declaration `PackagesCreateParams` added
 - SDK declaration `PackagesDownloadParams.PackageToken` added
 - SDK declaration `PackagesFilesListParams` added
@@ -2221,22 +2356,48 @@
 - SDK declaration `PackagesService.Files` added
 - SDK declaration `PackagesService.Get` added
 - SDK declaration `PaginationRuleInput` added
+- SDK declaration `Project.IconURL` added
 - SDK declaration `ProjectConfig` added
 - SDK declaration `ProjectConfigInput` added
 - SDK declaration `ProjectConfigInputPaginationValue` added
 - SDK declaration `ProjectConfigInputPaginationValueOfBool` added
 - SDK declaration `ProjectConfigInputPaginationValueOfPaginationRuleInput` added
 - SDK declaration `ProjectConfigPaginationValue` added
+- SDK declaration `ProjectResponse.IconURL` added
 - SDK declaration `ProjectsUpdateParams.IdempotencyKey` added
 - SDK declaration `ReadmeBehaviorInput` added
 - SDK declaration `ReferenceResolver` added
 - SDK declaration `ReferenceResolverInput` added
 - SDK declaration `ReleasesListParams.ProjectID` added
 - SDK declaration `ReleasesListParams.ReleaseChannel` added
+- SDK declaration `RepositoriesListParams` added
+- SDK declaration `RepositoriesService` added
+- SDK declaration `Repository` added
 - SDK declaration `RepositoryDeliveryResponse` added
+- SDK declaration `RepositoryList` added
 - SDK declaration `RepositoryReference` added
+- SDK declaration `RepositorySpecSourceIssue` added
+- SDK declaration `RepositorySpecSourceIssueCode` added
+- SDK declaration `RepositorySpecSourceIssueCodeAppNotInstalled` added
+- SDK declaration `RepositorySpecSourceIssueCodeApprovalLabelMissing` added
+- SDK declaration `RepositorySpecSourceIssueCodeEventFailed` added
+- SDK declaration `RepositorySpecSourceIssueCodeRepositoryUnreachable` added
+- SDK declaration `RepositorySpecSourceIssueCodeSpecUnreadable` added
+- SDK declaration `RepositorySpecSourceSettings.Issues` added
+- SDK declaration `RepositorySpecSourceSettings.LastEvent` added
+- SDK declaration `RepositorySpecSourceSettings.Status` added
 - SDK declaration `RetryTuning.IdempotencyHeader` added
 - SDK declaration `RetryTuningInput` added
+- SDK declaration `SpecAuthentication` added
+- SDK declaration `SpecAuthenticationEnvironmentsItem` added
+- SDK declaration `SpecAuthenticationIdentityOperationsItem` added
+- SDK declaration `SpecAuthenticationLevel` added
+- SDK declaration `SpecAuthenticationLevelNone` added
+- SDK declaration `SpecAuthenticationLevelOptional` added
+- SDK declaration `SpecAuthenticationLevelRequired` added
+- SDK declaration `SpecAuthenticationOauthDefaults` added
+- SDK declaration `SpecAuthenticationRequirementsItem` added
+- SDK declaration `SpecAuthenticationSchemesValue` added
 - SDK declaration `SpecFields` added
 - SDK declaration `SpecList` added
 - SDK declaration `SpecPatch` added
@@ -2254,13 +2415,21 @@
 - SDK declaration `SpecSourceInputOfInline` added
 - SDK declaration `SpecSourceInputOfRepository` added
 - SDK declaration `SpecSourceInputOfURL` added
+- SDK declaration `SpecSummary` added
+- SDK declaration `SpecSummaryOpenapiVersion` added
+- SDK declaration `SpecSummaryOpenapiVersion20` added
+- SDK declaration `SpecSummaryOpenapiVersion30` added
+- SDK declaration `SpecSummaryOpenapiVersion31` added
 - SDK declaration `SpecWriteResponse` added
+- SDK declaration `SpecsGetParams` added
 - SDK declaration `SpecsListParams` added
 - SDK declaration `SpecsService.List` added
+- SDK declaration `TargetAuthentication` added
 - SDK declaration `TargetAuthenticationConfig` added
 - SDK declaration `TargetAuthenticationConfigInput` added
 - SDK declaration `TargetAuthenticationEnvironment` added
 - SDK declaration `TargetAuthenticationEnvironmentInput` added
+- SDK declaration `TargetAuthenticationSchemesValue` added
 - SDK declaration `TargetCLIBehavior` added
 - SDK declaration `TargetCLIBehaviorInput` added
 - SDK declaration `TargetChecksInput` added
@@ -2271,12 +2440,14 @@
 - SDK declaration `TargetConfigInputPaginationValueOfBool` added
 - SDK declaration `TargetConfigInputPaginationValueOfPaginationRuleInput` added
 - SDK declaration `TargetConfigPaginationValue` added
+- SDK declaration `TargetResponse.Authentication` added
 - SDK declaration `TargetType` added
 - SDK declaration `TargetTypeCLI` added
 - SDK declaration `TargetTypeGoSDK` added
 - SDK declaration `TargetTypeMCP` added
 - SDK declaration `TargetTypePythonSDK` added
 - SDK declaration `TargetTypeTypescriptSDK` added
+- SDK declaration `TargetsGetParams` added
 - SDK declaration `TargetsListParams.Status` added
 - SDK declaration `TargetsListParams.Type` added
 - SDK declaration `TargetsUpdateParams.IdempotencyKey` added
@@ -2284,6 +2455,11 @@
 - SDK declaration `TransportError.Attempts` added
 - SDK declaration `TransportError.IdempotencyKey` added
 - SDK declaration `TransportError.Idempotent` added
+- SDK declaration `Type` added
+- SDK declaration `TypeAPIKey` added
+- SDK declaration `TypeBasic` added
+- SDK declaration `TypeBearer` added
+- SDK declaration `TypeUnsupported` added
 - SDK declaration `URLSpecRevisionSourceURL.Href` added
 - SDK declaration `URLSpecSourceSettings.Href` added
 - SDK declaration `URLSpecSourceSettingsInput.Href` added
