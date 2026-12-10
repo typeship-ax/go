@@ -27,7 +27,7 @@ import (
 )
 
 func main() {
-	client, err := typeship.New(typeship.WithBearerToken(os.Getenv("TYPESHIP_TOKEN")))
+	client, err := typeship.New(typeship.WithBearerToken(os.Getenv("TYPESHIP_API_KEY")))
 	if err != nil {
 		panic(err)
 	}
@@ -128,7 +128,7 @@ client, err := typeship.New(
 )
 ```
 
-Configuration also reads from the environment (`TYPESHIP_BASE_URL`, `TYPESHIP_TOKEN`).
+Configuration also reads from the environment (`TYPESHIP_BASE_URL`, `TYPESHIP_API_KEY`).
 
 For a parameter or field this SDK does not list yet, pass `WithRequestQuery` or `WithRequestBodyField` to the call. `client.Raw` calls an endpoint the SDK has no method for, with the same credentials, retries, and errors.
 

@@ -156,7 +156,7 @@ func WithCredentialFuncContext(name string, fn func(ctx context.Context) (string
 func schemeCredential(name string, value authValue) Option {
 	return func(c *core) {
 		switch name {
-		case "apiKey":
+		case "bearerAuth":
 			c.credentials[name] = securityCredential{Headers: map[string]authValue{"Authorization": value.withPrefix("Bearer ")}}
 		default:
 			c.configurationError = errors.New("unknown token/API-key security scheme: " + name)
@@ -202,7 +202,7 @@ type Client struct {
 }
 
 // New builds a client. Credentials fall back to environment variables
-// (TYPESHIP_TOKEN, TYPESHIP_BASE_URL) when no option supplies one.
+// (TYPESHIP_API_KEY, TYPESHIP_BASE_URL) when no option supplies one.
 func New(opts ...Option) (*Client, error) {
 	c := &core{
 		baseURL:     envOr("TYPESHIP_BASE_URL", "https://typeship.dev/api/v1"),
@@ -227,7 +227,9 @@ func New(opts ...Option) (*Client, error) {
 	// so an explicit key for one scheme never travels with a variable set
 	// for another.
 	if !c.allowAnonymous && c.bearerCredential == nil && c.basicCredential == nil && c.oauthCredential == nil && len(c.authHeaders) == 0 && len(c.authQuery) == 0 && len(c.credentials) == 0 {
-		if token := os.Getenv("TYPESHIP_TOKEN"); token != "" {
+		if token := os.Getenv("TYPESHIP_API_KEY"); token != "" {
+			c.bearerCredential = &authValue{static: "Bearer " + token}
+		} else if token := os.Getenv("TYPESHIP_TOKEN"); token != "" {
 			c.bearerCredential = &authValue{static: "Bearer " + token}
 		}
 	}
@@ -262,9 +264,9 @@ func newClient(c *core) *Client {
 // API key, client credentials) under the security scheme each one
 // unambiguously identifies. A credential named explicitly wins.
 func (c *core) nameCredentials() {
-	if _, named := c.credentials["apiKey"]; !named {
+	if _, named := c.credentials["bearerAuth"]; !named {
 		if value := firstCredential(c.bearerCredential, c.oauthCredential); value != nil {
-			c.credentials["apiKey"] = securityCredential{Headers: map[string]authValue{"Authorization": *value}}
+			c.credentials["bearerAuth"] = securityCredential{Headers: map[string]authValue{"Authorization": *value}}
 		}
 	}
 }
@@ -391,11 +393,11 @@ var rawAPIMethods = map[string]bool{
 
 // rawDefaultSecurity is the API's default security requirement; a
 // raw request authenticates with it when the caller does not choose.
-var rawDefaultSecurity = []map[string][]string{{"apiKey": {}}}
+var rawDefaultSecurity = []map[string][]string{{"bearerAuth": {}}}
 
 // rawSchemeSecurity maps each generated scheme name to the security
 // requirement that selects exactly that scheme's credential.
-var rawSchemeSecurity = map[string][]map[string][]string{"apiKey": {{"apiKey": {}}}}
+var rawSchemeSecurity = map[string][]map[string][]string{"bearerAuth": {{"bearerAuth": {}}}}
 
 // rawCredentialHeaders are the header names a raw caller may set only on
 // an unauthenticated request, lowercased for comparison: standard

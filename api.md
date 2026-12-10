@@ -612,7 +612,7 @@ for item, err := range client.Deliveries.List(ctx, nil).All() {
 | `params.Cursor` | query | `*string` | no | Opaque cursor from the preceding page's next_cursor. Valid only for the same organization, operation, filters, and ordering that issued it. Omit to start at the first page. Empty or malformed cursors, and cursors issued for different filters, return 400 cursor_invalid; start again from the first page. Repeated cursors return 400 query_param_invalid. The page limit may change between requests. |
 | `params.ProjectID` | query | `*ProjectID` | no | Only Deliveries of Targets in this Project. |
 | `params.Status` | query | `*RepositoryDeliveryStatus` | no | Only Deliveries with this status. |
-| `params.Type` | query | `*Type` | no | Only Deliveries of this type. |
+| `params.Type` | query | `*DeliveriesListParamsType` | no | Only Deliveries of this type. |
 | `params.TargetID` | query | `*TargetID` | no | Only Deliveries of this Target. |
 
 Returns: `*Iter[Delivery]` — auto-paginating (`for item, err := range ....All()` walks every page)
@@ -1231,7 +1231,7 @@ if err != nil {
 fmt.Println(result)
 ```
 
-Returns: `(*Organization, error)`
+Returns: `(*OrganizationResponse, error)`
 Errors: `*BadRequestError` (400), `*UnauthorizedError` (401), `*ForbiddenError` (403), `*RateLimitError` (429), `*ServerError` (500)
 
 ## apiKeys

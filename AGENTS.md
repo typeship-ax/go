@@ -23,7 +23,7 @@ petstore Spec is a runnable sample.
 - Zero dependencies: `go.mod` has no requires, so nothing third-party enters your dependency graph.
 
 ## Authentication
-- Bearer token: `TYPESHIP_TOKEN` env var, or the `WithBearerToken` option.
+- Bearer token: `TYPESHIP_API_KEY` env var, or the `WithBearerToken` option.
 
 ## Using the SDK
 ```go
