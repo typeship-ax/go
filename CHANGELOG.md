@@ -3,6 +3,37 @@
 
 
 
+## 0.29.0 (2026-12-22)
+
+### Changed
+- `projects.generate()`
+  - `return-type-changed`: response.data\[\].build added: PackageBuild \| null \(required\)
+  - `documentation-changed`: summary or description changed
+- `generations.get()`
+  - `return-type-changed`: response.build added: PackageBuild \| null \(required\)
+  - `documentation-changed`: summary or description changed
+- `generations.list()`
+  - `return-type-changed`: response.data\[\].build added: PackageBuild \| null \(required\)
+- `packages.create()`
+  - `return-type-changed`: response.build added: PackageBuild \(required\)
+  - `documentation-changed`: summary or description changed
+- `packages.get()`
+  - `return-type-changed`: response.build added: PackageBuild \(required\)
+  - `documentation-changed`: summary or description changed
+
+### Package contract
+- SDK declaration `Generation.Build` added
+- SDK declaration `GenerationResponse.Build` added
+- SDK declaration `PackageBuild` added
+- SDK declaration `PackageBuildStatus` added
+- SDK declaration `PackageBuildStatusFailed` added
+- SDK declaration `PackageBuildStatusNotAssessed` added
+- SDK declaration `PackageBuildStatusPassed` added
+- SDK declaration `PackageBuildStatusQueued` added
+- SDK declaration `PackageBuildStatusRunning` added
+- SDK declaration `PackageCreateResponse.Build` added
+- SDK declaration `PackageResponse.Build` added
+
 ## 0.28.0 (2026-12-22) (1 breaking)
 
 ### Changed
