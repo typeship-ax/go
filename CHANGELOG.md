@@ -3,7 +3,7 @@
 
 
 
-## 0.27.0 (2026-12-10) (276 breaking)
+## 0.27.0 (2026-12-22) (276 breaking)
 
 ### Added
 - `specs.list()`: GET `/specs`

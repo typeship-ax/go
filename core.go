@@ -683,14 +683,14 @@ func (c *core) do(ctx context.Context, req request, out any, opts ...RequestOpti
 			var tooManyRedirects *TooManyRedirectsError
 			if attempt < attempts && retryAllowed && ctx.Err() == nil && !errors.As(err, &tooManyRedirects) && permanentTransportReason(err) == "" {
 				if automaticKey {
-					original = &TransportError{Code: "transport_failed", Method: req.Method, URL: redactURL(endpoint), Err: err}
+					original = &TransportError{Code: transportCode(err), Method: req.Method, URL: redactURL(endpoint), Err: err}
 				}
 				if sleepErr := sleepCtx(ctx, backoff(attempt, policy)); sleepErr != nil {
 					return sleepErr
 				}
 				continue
 			}
-			transportErr := &TransportError{Code: "transport_failed", Method: req.Method, URL: redactURL(endpoint), Err: err}
+			transportErr := &TransportError{Code: transportCode(err), Method: req.Method, URL: redactURL(endpoint), Err: err}
 			annotateFailure(transportErr, sent, idempotent, callKey, nil)
 			if c.onError != nil {
 				c.onError(transportErr, req.Method, req.Path)
@@ -721,7 +721,7 @@ func (c *core) do(ctx context.Context, req request, out any, opts ...RequestOpti
 				}
 				continue
 			}
-			return annotateFailure(&TransportError{Code: "transport_failed", Status: resp.StatusCode, RequestID: requestID, Body: body, Method: req.Method, URL: redactURL(endpoint), Err: readErr}, sent, idempotent, callKey, nil)
+			return annotateFailure(&TransportError{Code: transportCode(readErr), Status: resp.StatusCode, RequestID: requestID, Body: body, Method: req.Method, URL: redactURL(endpoint), Err: readErr}, sent, idempotent, callKey, nil)
 		}
 
 		// A conditional request matched: nothing changed. Returned as an
@@ -818,7 +818,7 @@ func (c *core) do(ctx context.Context, req request, out any, opts ...RequestOpti
 		return apiErr
 	}
 
-	return annotateFailure(&TransportError{Code: "transport_failed", Method: req.Method, URL: redactURL(endpoint), Err: lastErr}, sent, idempotent, callKey, nil)
+	return annotateFailure(&TransportError{Code: transportCode(lastErr), Method: req.Method, URL: redactURL(endpoint), Err: lastErr}, sent, idempotent, callKey, nil)
 }
 
 // annotateFailure records on a failed call how many times it was sent,

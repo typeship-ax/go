@@ -362,7 +362,7 @@
         "resource": "specRevisions.files",
         "method": "list",
         "command": [
-          "spec-revisions-files",
+          "spec-revisions files",
           "list"
         ],
         "tool": "spec_revisions_files_list",
@@ -516,7 +516,7 @@
         "resource": "generations.files",
         "method": "list",
         "command": [
-          "generations-files",
+          "generations files",
           "list"
         ],
         "tool": "generations_files_list",
@@ -648,7 +648,7 @@
         "resource": "drafts.files",
         "method": "list",
         "command": [
-          "drafts-files",
+          "drafts files",
           "list"
         ],
         "tool": "drafts_files_list",
@@ -736,7 +736,7 @@
         "resource": "packages.files",
         "method": "list",
         "command": [
-          "packages-files",
+          "packages files",
           "list"
         ],
         "tool": "packages_files_list",

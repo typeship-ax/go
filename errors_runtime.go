@@ -5,6 +5,7 @@
 package typeship
 
 import (
+	"context"
 	"crypto/tls"
 	"encoding/json"
 	"errors"
@@ -510,6 +511,17 @@ func (e *TransportError) Error() string {
 }
 
 func (e *TransportError) Unwrap() error { return e.Err }
+
+// transportCode is a TransportError's Code: "timeout" when the call's
+// deadline or a network timeout ended it, as the TypeScript and Python SDKs
+// report it, else "transport_failed".
+func transportCode(err error) string {
+	var netErr net.Error
+	if errors.Is(err, context.DeadlineExceeded) || (errors.As(err, &netErr) && netErr.Timeout()) {
+		return "timeout"
+	}
+	return "transport_failed"
+}
 
 // permanentTransportReason names a failure that fails the same way on every
 // attempt, so the client does not retry it: "dns" for a host name that does
