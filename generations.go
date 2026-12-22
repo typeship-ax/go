@@ -14,6 +14,8 @@ import (
 // GenerationsService accesses the generations endpoints.
 type GenerationsService struct {
 	core *core
+
+	Files *GenerationsFilesService
 }
 
 // GenerationsListParams are the inputs for GenerationsService.List.
@@ -28,14 +30,10 @@ type GenerationsListParams struct {
 	TargetID *TargetID `json:"-"`
 	// Status Only Generations with this status.
 	Status *GenerationStatus `json:"-"`
-}
-
-// GenerationsListFilesParams are the inputs for GenerationsService.ListFiles.
-type GenerationsListFilesParams struct {
-	// Limit Maximum number of resources to return. Omit for 20; otherwise supply base-10 digits representing an integer from 1 to 100. Empty, malformed, or out-of-range values return 400 input_invalid. List query parameters must appear only once; repeated or unrecognized parameters return 400 query_param_invalid.
-	Limit *int64 `json:"-"`
-	// Cursor Opaque cursor from the preceding page's next_cursor. Valid only for the same organization, operation, filters, and ordering that issued it. Omit to start at the first page. Empty or malformed cursors, and cursors issued for different filters, return 400 cursor_invalid; start again from the first page. Repeated cursors return 400 query_param_invalid. The page limit may change between requests.
-	Cursor *string `json:"-"`
+	// Type Only Generations of this Target type.
+	Type *TargetType `json:"-"`
+	// Trigger Only Generations started this way.
+	Trigger *GenerationTrigger `json:"-"`
 }
 
 // Get a Generation.
@@ -47,7 +45,7 @@ func (s *GenerationsService) Get(ctx context.Context, generationID string, opts 
 	req := request{
 		Method:     "GET",
 		Path:       fmt.Sprintf("/generations/%s", url.PathEscape(generationID)),
-		Security:   []map[string][]string{{"apiKey": {}}},
+		Security:   []map[string][]string{{"bearerAuth": {}}},
 		SchemaKey:  "generations.get",
 		Idempotent: true,
 	}
@@ -64,11 +62,9 @@ func (s *GenerationsService) Get(ctx context.Context, generationID string, opts 
 //
 // Returns an iterator that fetches pages lazily:
 //
-//	it := client.Generations.List(ctx, nil)
-//	for it.Next() {
-//		item := it.Value()
+//	for item, err := range client.Generations.List(ctx, nil).All() {
+//		if err != nil { ... }
 //	}
-//	if err := it.Err(); err != nil { ... }
 func (s *GenerationsService) List(ctx context.Context, params *GenerationsListParams, opts ...RequestOption) *Iter[Generation] {
 	query := map[string]any{}
 	if params != nil {
@@ -87,57 +83,22 @@ func (s *GenerationsService) List(ctx context.Context, params *GenerationsListPa
 		if params.Status != nil {
 			query["status"] = *params.Status
 		}
+		if params.Type != nil {
+			query["type"] = *params.Type
+		}
+		if params.Trigger != nil {
+			query["trigger"] = *params.Trigger
+		}
 	}
 	req := request{
 		Method:     "GET",
 		Path:       "/generations",
 		Query:      query,
-		Security:   []map[string][]string{{"apiKey": {}}},
+		Security:   []map[string][]string{{"bearerAuth": {}}},
 		SchemaKey:  "generations.list",
 		Idempotent: true,
 	}
 	return newIter[Generation](ctx, s.core, req, opts, pageConfig{
-		Style:           "cursor",
-		ItemsField:      "data",
-		CursorParam:     "cursor",
-		NextCursorField: "next_cursor",
-		HasMoreField:    "has_more",
-		LimitParam:      "limit",
-	})
-}
-
-// ListFiles — list a Generation's files.
-//
-// Lists the generated package's files, ordered by path. Read content with getFile.
-//
-// GET /generations/{generation_id}/files
-//
-// Returns an iterator that fetches pages lazily:
-//
-//	it := client.Generations.ListFiles(ctx, id, nil)
-//	for it.Next() {
-//		item := it.Value()
-//	}
-//	if err := it.Err(); err != nil { ... }
-func (s *GenerationsService) ListFiles(ctx context.Context, generationID string, params *GenerationsListFilesParams, opts ...RequestOption) *Iter[File] {
-	query := map[string]any{}
-	if params != nil {
-		if params.Limit != nil {
-			query["limit"] = *params.Limit
-		}
-		if params.Cursor != nil {
-			query["cursor"] = *params.Cursor
-		}
-	}
-	req := request{
-		Method:     "GET",
-		Path:       fmt.Sprintf("/generations/%s/files", url.PathEscape(generationID)),
-		Query:      query,
-		Security:   []map[string][]string{{"apiKey": {}}},
-		SchemaKey:  "generations.listFiles",
-		Idempotent: true,
-	}
-	return newIter[File](ctx, s.core, req, opts, pageConfig{
 		Style:           "cursor",
 		ItemsField:      "data",
 		CursorParam:     "cursor",

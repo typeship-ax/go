@@ -4,7 +4,7 @@ How to build, release, and maintain this package. Its users need only [README.md
 
 ## Build and test
 
-Requires Go 1.21+. From this directory:
+Requires Go 1.24+. From this directory:
 
 ```sh
 go build ./...
