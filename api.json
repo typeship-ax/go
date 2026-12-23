@@ -814,7 +814,7 @@
   "operations": [
     {
       "operation": "projects.create",
-      "signature": "client.Projects.Create(ctx, body, params)",
+      "signature": "client.Projects.Create(ctx, params)",
       "method": "POST",
       "path": "/projects",
       "summary": "Create a Project",
@@ -1638,7 +1638,7 @@
                           "operations",
                           "meta"
                         ],
-                        "description": "MCP tool shape. meta collapses per-operation tools into search_docs, read_docs, and execute so large APIs don't flood an agent's context window. Auto considers the serialized tool schemas, switching near 10k tokens or above 100 operations.",
+                        "description": "MCP tool shape. meta collapses per-operation tools into four tools named after the API (search, details, read, and write) so large APIs don't flood an agent's context window. Auto considers the serialized tool schemas, switching near 10k tokens or above 100 operations.",
                         "type": "string"
                       },
                       "instructions": {
@@ -2289,7 +2289,7 @@
     },
     {
       "operation": "projects.update",
-      "signature": "client.Projects.Update(ctx, projectID, body, params)",
+      "signature": "client.Projects.Update(ctx, projectID, params)",
       "method": "PATCH",
       "path": "/projects/{project_id}",
       "summary": "Update a Project",
@@ -2668,7 +2668,7 @@
                           "operations",
                           "meta"
                         ],
-                        "description": "MCP tool shape. meta collapses per-operation tools into search_docs, read_docs, and execute so large APIs don't flood an agent's context window. Auto considers the serialized tool schemas, switching near 10k tokens or above 100 operations.",
+                        "description": "MCP tool shape. meta collapses per-operation tools into four tools named after the API (search, details, read, and write) so large APIs don't flood an agent's context window. Auto considers the serialized tool schemas, switching near 10k tokens or above 100 operations.",
                         "type": "string"
                       },
                       "instructions": {
@@ -3009,7 +3009,7 @@
     },
     {
       "operation": "projects.generate",
-      "signature": "client.Projects.Generate(ctx, projectID, body, params)",
+      "signature": "client.Projects.Generate(ctx, projectID, params)",
       "method": "POST",
       "path": "/projects/{project_id}/generate",
       "summary": "Generate a Project's Targets",
@@ -3857,7 +3857,7 @@
     },
     {
       "operation": "specs.update",
-      "signature": "client.Specs.Update(ctx, specID, body, params)",
+      "signature": "client.Specs.Update(ctx, specID, params)",
       "method": "PATCH",
       "path": "/specs/{spec_id}",
       "summary": "Update a Spec",
@@ -5234,7 +5234,7 @@
     },
     {
       "operation": "targets.create",
-      "signature": "client.Targets.Create(ctx, body, params)",
+      "signature": "client.Targets.Create(ctx, params)",
       "method": "POST",
       "path": "/targets",
       "summary": "Create a Target",
@@ -5623,7 +5623,7 @@
                           "operations",
                           "meta"
                         ],
-                        "description": "MCP tool shape. meta collapses per-operation tools into search_docs, read_docs, and execute so large APIs don't flood an agent's context window. Auto considers the serialized tool schemas, switching near 10k tokens or above 100 operations.",
+                        "description": "MCP tool shape. meta collapses per-operation tools into four tools named after the API (search, details, read, and write) so large APIs don't flood an agent's context window. Auto considers the serialized tool schemas, switching near 10k tokens or above 100 operations.",
                         "type": "string"
                       },
                       "instructions": {
@@ -6779,7 +6779,7 @@
     },
     {
       "operation": "targets.update",
-      "signature": "client.Targets.Update(ctx, targetID, body, params)",
+      "signature": "client.Targets.Update(ctx, targetID, params)",
       "method": "PATCH",
       "path": "/targets/{target_id}",
       "summary": "Update a Target",
@@ -7158,7 +7158,7 @@
                           "operations",
                           "meta"
                         ],
-                        "description": "MCP tool shape. meta collapses per-operation tools into search_docs, read_docs, and execute so large APIs don't flood an agent's context window. Auto considers the serialized tool schemas, switching near 10k tokens or above 100 operations.",
+                        "description": "MCP tool shape. meta collapses per-operation tools into four tools named after the API (search, details, read, and write) so large APIs don't flood an agent's context window. Auto considers the serialized tool schemas, switching near 10k tokens or above 100 operations.",
                         "type": "string"
                       },
                       "instructions": {
@@ -7641,7 +7641,7 @@
     },
     {
       "operation": "targets.adopt",
-      "signature": "client.Targets.Adopt(ctx, targetID, body, params)",
+      "signature": "client.Targets.Adopt(ctx, targetID, params)",
       "method": "POST",
       "path": "/targets/{target_id}/adopt",
       "summary": "Adopt a package release",
@@ -8947,7 +8947,7 @@
     },
     {
       "operation": "deliveries.update",
-      "signature": "client.Deliveries.Update(ctx, deliveryID, body, params)",
+      "signature": "client.Deliveries.Update(ctx, deliveryID, params)",
       "method": "PATCH",
       "path": "/deliveries/{delivery_id}",
       "summary": "Update a Delivery",
@@ -11800,7 +11800,7 @@
     },
     {
       "operation": "drafts.update",
-      "signature": "client.Drafts.Update(ctx, draftID, body, params)",
+      "signature": "client.Drafts.Update(ctx, draftID, params)",
       "method": "PATCH",
       "path": "/drafts/{draft_id}",
       "summary": "Update a Draft",
@@ -14486,7 +14486,7 @@
     },
     {
       "operation": "packages.create",
-      "signature": "client.Packages.Create(ctx, body, params)",
+      "signature": "client.Packages.Create(ctx, params)",
       "method": "POST",
       "path": "/packages",
       "summary": "Create a Package",
@@ -15315,7 +15315,7 @@
                       "operations",
                       "meta"
                     ],
-                    "description": "MCP tool shape. meta collapses per-operation tools into search_docs, read_docs, and execute so large APIs don't flood an agent's context window. Auto considers the serialized tool schemas, switching near 10k tokens or above 100 operations.",
+                    "description": "MCP tool shape. meta collapses per-operation tools into four tools named after the API (search, details, read, and write) so large APIs don't flood an agent's context window. Auto considers the serialized tool schemas, switching near 10k tokens or above 100 operations.",
                     "type": "string"
                   },
                   "instructions": {
