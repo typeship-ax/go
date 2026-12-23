@@ -1,6 +1,6 @@
 # Typeship: agent guide
 
-Instructions for coding agents that call the Typeship API through this Go SDK (API version 1.0.0, package version 0.29.0).
+Instructions for coding agents that call the Typeship API through this Go SDK (API version 1.0.0, package version 0.30.0).
 
 Resolve an OpenAPI or GraphQL Spec and keep every selected CLI, MCP,
 and SDK Target current.
@@ -38,7 +38,7 @@ if err != nil {
 - Paginated methods return an `*Iter[T]`: `for item, err := range it.All()` walks every item on every page, yielding a failed fetch once as `err`; `for it.Next() { it.Value() }` then `it.Err()` steps the same way.
 - Every method takes variadic `RequestOption`s (`WithRequestTimeout`, `WithRequestMaxRetries`, `WithRequestHeader`, `WithAPIResponse` for status/headers/request id) for per-call overrides; `WithRequestQuery` and `WithRequestBodyField` send a parameter or field the SDK does not list, and `client.Raw` calls an endpoint it has no method for.
 - `WithValidation(ValidateError)` checks request and response bodies against the generated schema table; `ValidateWarn` reports drift and continues.
-- A `$ref`, array, or text body is a positional `body` argument; inline object bodies are fields of the params struct. Uploads are `Upload{Name, ContentType, Reader}` fields. `oneOf`/`anyOf` values are union types: build one with its `<Union>Of<Variant>(v)` constructor, and read one with `As<Variant>()` or `Discriminator()`.
+- Every method takes a pointer to its params struct after the path arguments; pass `nil` when there is nothing to set. The struct holds the query and header parameters and the body's fields; a body that is a list, a map, a file, text or a union is its `Body` field. Uploads are `Upload{Name, ContentType, Reader}` fields. `oneOf`/`anyOf` values are union types: build one with its `<Union>Of<Variant>(v)` constructor, and read one with a type switch on `AsAny()`, or with the `As<Variant>()` you expect, which returns a `*UnionMismatchError` for another type.
 
 ## Safety
 - Read credentials from the environment or a secret store. Never hard-code them, print them, or put them in URLs or command arguments.

@@ -814,7 +814,7 @@
   "operations": [
     {
       "operation": "projects.create",
-      "signature": "client.Projects.Create(ctx, body, params)",
+      "signature": "client.Projects.Create(ctx, params)",
       "method": "POST",
       "path": "/projects",
       "summary": "Create a Project",
@@ -896,7 +896,7 @@
                         "type": "string"
                       },
                       "inline": {
-                        "description": "Raw Spec text (OpenAPI JSON or YAML, or GraphQL SDL). Up to 4 MB, because the request body carries it; send Specs up to 10 MB by URL. An inline Spec cannot reference other documents.",
+                        "description": "Raw Spec text (OpenAPI JSON or YAML, or GraphQL SDL). Up to 4 MB, because the request body carries it; send Specs up to 20 MB by URL. An inline Spec cannot reference other documents.",
                         "minLength": 1,
                         "type": "string"
                       }
@@ -1638,7 +1638,7 @@
                           "operations",
                           "meta"
                         ],
-                        "description": "MCP tool shape. meta collapses per-operation tools into search_docs, read_docs, and execute so large APIs don't flood an agent's context window. Auto considers the serialized tool schemas, switching near 10k tokens or above 100 operations.",
+                        "description": "MCP tool shape. meta collapses per-operation tools into four tools named after the API (search, details, read, and write) so large APIs don't flood an agent's context window. Auto considers the serialized tool schemas, switching near 10k tokens or above 100 operations.",
                         "type": "string"
                       },
                       "instructions": {
@@ -2119,7 +2119,7 @@
     },
     {
       "operation": "projects.get",
-      "signature": "client.Projects.Get(ctx, projectID)",
+      "signature": "client.Projects.Get(ctx, projectID, params)",
       "method": "GET",
       "path": "/projects/{project_id}",
       "summary": "Get a Project",
@@ -2289,7 +2289,7 @@
     },
     {
       "operation": "projects.update",
-      "signature": "client.Projects.Update(ctx, projectID, body, params)",
+      "signature": "client.Projects.Update(ctx, projectID, params)",
       "method": "PATCH",
       "path": "/projects/{project_id}",
       "summary": "Update a Project",
@@ -2668,7 +2668,7 @@
                           "operations",
                           "meta"
                         ],
-                        "description": "MCP tool shape. meta collapses per-operation tools into search_docs, read_docs, and execute so large APIs don't flood an agent's context window. Auto considers the serialized tool schemas, switching near 10k tokens or above 100 operations.",
+                        "description": "MCP tool shape. meta collapses per-operation tools into four tools named after the API (search, details, read, and write) so large APIs don't flood an agent's context window. Auto considers the serialized tool schemas, switching near 10k tokens or above 100 operations.",
                         "type": "string"
                       },
                       "instructions": {
@@ -2942,7 +2942,7 @@
       "method": "DELETE",
       "path": "/projects/{project_id}",
       "summary": "Delete a Project",
-      "description": "Permanently deletes the Project with its Spec, Targets, Deliveries, Generations, Releases, and Drafts. Typeship closes the open Draft pull requests and stops serving the Project's hosted MCP URLs. Packages already published to a registry and code already in the repositories are not changed.\n\nA `409 target_busy` means a Generation of one of the Project's Targets is queued or running, or another operation, such as a publication, is updating one. The Project was not deleted, but some Draft pull requests may already be closed; retry after it finishes. If a Draft's repository was deleted or the GitHub App can no longer reach it, there is no pull request left to close, so the Draft is deleted with the Project. A `502 repository_unavailable` means GitHub failed while the repository still exists, or Typeship could not confirm it is gone. The Project was not deleted, but some Draft pull requests may already be closed; retry to close the rest and delete it. Repeating a completed deletion returns `404`.\nSee [conditional writes](https://typeship.dev/docs/typeship-api#conditional-writes) for ETag and If-Match.",
+      "description": "Permanently deletes the Project with its Spec, Targets, Deliveries, Generations, Releases, and Drafts. Typeship closes the open Draft pull requests and stops serving the Project's hosted MCP URLs. Packages already published to a registry and code already in the repositories are not changed.\n\nA `409 target_busy` means a Generation of one of the Project's Targets is queued or running, or another operation, such as a publication, is updating one. The Project was not deleted, but some Draft pull requests may already be closed; retry after it finishes. If a Draft's repository was deleted or the GitHub App can no longer reach it, the Draft is deleted with the Project and Typeship does not close its pull request. If the repository still exists, close that pull request on GitHub. A `502 repository_unavailable` means GitHub failed while the repository still exists, or Typeship could not confirm it is gone. The Project was not deleted, but some Draft pull requests may already be closed; retry to close the rest and delete it. Repeating a completed deletion returns `404`.\nSee [conditional writes](https://typeship.dev/docs/typeship-api#conditional-writes) for ETag and If-Match.",
       "safety": "destructive",
       "confirmation_required": true,
       "auth": "required",
@@ -3009,7 +3009,7 @@
     },
     {
       "operation": "projects.generate",
-      "signature": "client.Projects.Generate(ctx, projectID, body, params)",
+      "signature": "client.Projects.Generate(ctx, projectID, params)",
       "method": "POST",
       "path": "/projects/{project_id}/generate",
       "summary": "Generate a Project's Targets",
@@ -3857,7 +3857,7 @@
     },
     {
       "operation": "specs.update",
-      "signature": "client.Specs.Update(ctx, specID, body, params)",
+      "signature": "client.Specs.Update(ctx, specID, params)",
       "method": "PATCH",
       "path": "/specs/{spec_id}",
       "summary": "Update a Spec",
@@ -3945,7 +3945,7 @@
                     "type": "string"
                   },
                   "inline": {
-                    "description": "Raw Spec text (OpenAPI JSON or YAML, or GraphQL SDL). Up to 4 MB, because the request body carries it; send Specs up to 10 MB by URL. An inline Spec cannot reference other documents.",
+                    "description": "Raw Spec text (OpenAPI JSON or YAML, or GraphQL SDL). Up to 4 MB, because the request body carries it; send Specs up to 20 MB by URL. An inline Spec cannot reference other documents.",
                     "minLength": 1,
                     "type": "string"
                   }
@@ -4954,7 +4954,7 @@
     },
     {
       "operation": "specRevisions.get",
-      "signature": "client.SpecRevisions.Get(ctx, specRevisionID)",
+      "signature": "client.SpecRevisions.Get(ctx, specRevisionID, params)",
       "method": "GET",
       "path": "/spec-revisions/{spec_revision_id}",
       "summary": "Get a Spec Revision",
@@ -5234,7 +5234,7 @@
     },
     {
       "operation": "targets.create",
-      "signature": "client.Targets.Create(ctx, body, params)",
+      "signature": "client.Targets.Create(ctx, params)",
       "method": "POST",
       "path": "/targets",
       "summary": "Create a Target",
@@ -5623,7 +5623,7 @@
                           "operations",
                           "meta"
                         ],
-                        "description": "MCP tool shape. meta collapses per-operation tools into search_docs, read_docs, and execute so large APIs don't flood an agent's context window. Auto considers the serialized tool schemas, switching near 10k tokens or above 100 operations.",
+                        "description": "MCP tool shape. meta collapses per-operation tools into four tools named after the API (search, details, read, and write) so large APIs don't flood an agent's context window. Auto considers the serialized tool schemas, switching near 10k tokens or above 100 operations.",
                         "type": "string"
                       },
                       "instructions": {
@@ -6779,7 +6779,7 @@
     },
     {
       "operation": "targets.update",
-      "signature": "client.Targets.Update(ctx, targetID, body, params)",
+      "signature": "client.Targets.Update(ctx, targetID, params)",
       "method": "PATCH",
       "path": "/targets/{target_id}",
       "summary": "Update a Target",
@@ -7158,7 +7158,7 @@
                           "operations",
                           "meta"
                         ],
-                        "description": "MCP tool shape. meta collapses per-operation tools into search_docs, read_docs, and execute so large APIs don't flood an agent's context window. Auto considers the serialized tool schemas, switching near 10k tokens or above 100 operations.",
+                        "description": "MCP tool shape. meta collapses per-operation tools into four tools named after the API (search, details, read, and write) so large APIs don't flood an agent's context window. Auto considers the serialized tool schemas, switching near 10k tokens or above 100 operations.",
                         "type": "string"
                       },
                       "instructions": {
@@ -7574,7 +7574,7 @@
       "method": "DELETE",
       "path": "/targets/{target_id}",
       "summary": "Delete a Target",
-      "description": "Permanently deletes the Target with its Deliveries, Generations, Releases, and Draft. Typeship closes the Target's open Draft pull request and stops serving its hosted MCP URL. Packages already published to a registry and code already in the repository are not changed. To pause a Target and keep it, update its status to `disabled` instead.\n\nWith OAuth or a Console session, only organization admins can delete Targets; members get `403 role_insufficient`. Organization API keys can delete any Target in their organization.\n\nA `409 target_busy` means a Generation of the Target is queued or running, or another operation, such as a publication, is updating it; nothing was deleted, so retry after it finishes. If the Draft's repository was deleted or the GitHub App can no longer reach it, there is no pull request left to close, so the Draft is deleted with the Target. A `502 repository_unavailable` means GitHub failed while the repository still exists, or Typeship could not confirm it is gone, so nothing was deleted; retry. Repeating a completed deletion returns `404`.\nSee [conditional writes](https://typeship.dev/docs/typeship-api#conditional-writes) for ETag and If-Match.",
+      "description": "Permanently deletes the Target with its Deliveries, Generations, Releases, and Draft. Typeship closes the Target's open Draft pull request and stops serving its hosted MCP URL. Packages already published to a registry and code already in the repository are not changed. To pause a Target and keep it, update its status to `disabled` instead.\n\nWith OAuth or a Console session, only organization admins can delete Targets; members get `403 role_insufficient`. Organization API keys can delete any Target in their organization.\n\nA `409 target_busy` means a Generation of the Target is queued or running, or another operation, such as a publication, is updating it. The Target was not deleted, but its Draft pull request may already be closed; retry after it finishes. If the Draft's repository was deleted or the GitHub App can no longer reach it, the Draft is deleted with the Target and Typeship does not close its pull request. If the repository still exists, close that pull request on GitHub. A `502 repository_unavailable` means GitHub failed while the repository still exists, or Typeship could not confirm it is gone. The Target was not deleted, but its Draft pull request may already be closed; retry to delete it. Repeating a completed deletion returns `404`.\nSee [conditional writes](https://typeship.dev/docs/typeship-api#conditional-writes) for ETag and If-Match.",
       "safety": "destructive",
       "confirmation_required": true,
       "auth": "required",
@@ -7641,7 +7641,7 @@
     },
     {
       "operation": "targets.adopt",
-      "signature": "client.Targets.Adopt(ctx, targetID, body, params)",
+      "signature": "client.Targets.Adopt(ctx, targetID, params)",
       "method": "POST",
       "path": "/targets/{target_id}/adopt",
       "summary": "Adopt a package release",
@@ -8046,7 +8046,7 @@
     },
     {
       "operation": "deliveries.create",
-      "signature": "client.Deliveries.Create(ctx, body, params)",
+      "signature": "client.Deliveries.Create(ctx, params)",
       "method": "POST",
       "path": "/deliveries",
       "summary": "Create a Delivery",
@@ -8686,7 +8686,7 @@
     },
     {
       "operation": "deliveries.get",
-      "signature": "client.Deliveries.Get(ctx, deliveryID)",
+      "signature": "client.Deliveries.Get(ctx, deliveryID, params)",
       "method": "GET",
       "path": "/deliveries/{delivery_id}",
       "summary": "Get a Delivery",
@@ -8947,7 +8947,7 @@
     },
     {
       "operation": "deliveries.update",
-      "signature": "client.Deliveries.Update(ctx, deliveryID, body, params)",
+      "signature": "client.Deliveries.Update(ctx, deliveryID, params)",
       "method": "PATCH",
       "path": "/deliveries/{delivery_id}",
       "summary": "Update a Delivery",
@@ -9353,7 +9353,7 @@
     },
     {
       "operation": "generations.get",
-      "signature": "client.Generations.Get(ctx, generationID)",
+      "signature": "client.Generations.Get(ctx, generationID, params)",
       "method": "GET",
       "path": "/generations/{generation_id}",
       "summary": "Get a Generation",
@@ -10204,7 +10204,7 @@
     },
     {
       "operation": "authenticationChecks.create",
-      "signature": "client.AuthenticationChecks.Create(ctx, body)",
+      "signature": "client.AuthenticationChecks.Create(ctx, params)",
       "method": "POST",
       "path": "/authentication-checks",
       "summary": "Check a Target's authentication",
@@ -10491,7 +10491,7 @@
     },
     {
       "operation": "authenticationChecks.get",
-      "signature": "client.AuthenticationChecks.Get(ctx, authenticationCheckID)",
+      "signature": "client.AuthenticationChecks.Get(ctx, authenticationCheckID, params)",
       "method": "GET",
       "path": "/authentication-checks/{authentication_check_id}",
       "summary": "Get an authentication check",
@@ -10844,7 +10844,7 @@
     },
     {
       "operation": "hostedOrigins.get",
-      "signature": "client.HostedOrigins.Get(ctx, hostedOriginID)",
+      "signature": "client.HostedOrigins.Get(ctx, hostedOriginID, params)",
       "method": "GET",
       "path": "/hosted-origins/{hosted_origin_id}",
       "summary": "Get a hosted origin",
@@ -10982,7 +10982,7 @@
     },
     {
       "operation": "hostedOrigins.verify",
-      "signature": "client.HostedOrigins.Verify(ctx, hostedOriginID)",
+      "signature": "client.HostedOrigins.Verify(ctx, hostedOriginID, params)",
       "method": "POST",
       "path": "/hosted-origins/{hosted_origin_id}/verify",
       "summary": "Verify a hosted origin",
@@ -11800,7 +11800,7 @@
     },
     {
       "operation": "drafts.update",
-      "signature": "client.Drafts.Update(ctx, draftID, body, params)",
+      "signature": "client.Drafts.Update(ctx, draftID, params)",
       "method": "PATCH",
       "path": "/drafts/{draft_id}",
       "summary": "Update a Draft",
@@ -12135,7 +12135,7 @@
     },
     {
       "operation": "drafts.resolve",
-      "signature": "client.Drafts.Resolve(ctx, draftID, body)",
+      "signature": "client.Drafts.Resolve(ctx, draftID, params)",
       "method": "POST",
       "path": "/drafts/{draft_id}/resolve",
       "summary": "Resolve Draft conflicts",
@@ -12576,7 +12576,7 @@
     },
     {
       "operation": "drafts.recover",
-      "signature": "client.Drafts.Recover(ctx, draftID, body)",
+      "signature": "client.Drafts.Recover(ctx, draftID, params)",
       "method": "POST",
       "path": "/drafts/{draft_id}/recover",
       "summary": "Recover a Draft's history",
@@ -13587,7 +13587,7 @@
     },
     {
       "operation": "releases.get",
-      "signature": "client.Releases.Get(ctx, releaseID)",
+      "signature": "client.Releases.Get(ctx, releaseID, params)",
       "method": "GET",
       "path": "/releases/{release_id}",
       "summary": "Get a Release",
@@ -14486,7 +14486,7 @@
     },
     {
       "operation": "packages.create",
-      "signature": "client.Packages.Create(ctx, body, params)",
+      "signature": "client.Packages.Create(ctx, params)",
       "method": "POST",
       "path": "/packages",
       "summary": "Create a Package",
@@ -14573,7 +14573,7 @@
                     "type": "string"
                   },
                   "inline": {
-                    "description": "Raw Spec text (OpenAPI JSON or YAML, or GraphQL SDL). Up to 4 MB, because the request body carries it; send Specs up to 10 MB by URL. An inline Spec cannot reference other documents.",
+                    "description": "Raw Spec text (OpenAPI JSON or YAML, or GraphQL SDL). Up to 4 MB, because the request body carries it; send Specs up to 20 MB by URL. An inline Spec cannot reference other documents.",
                     "minLength": 1,
                     "type": "string"
                   }
@@ -15315,7 +15315,7 @@
                       "operations",
                       "meta"
                     ],
-                    "description": "MCP tool shape. meta collapses per-operation tools into search_docs, read_docs, and execute so large APIs don't flood an agent's context window. Auto considers the serialized tool schemas, switching near 10k tokens or above 100 operations.",
+                    "description": "MCP tool shape. meta collapses per-operation tools into four tools named after the API (search, details, read, and write) so large APIs don't flood an agent's context window. Auto considers the serialized tool schemas, switching near 10k tokens or above 100 operations.",
                     "type": "string"
                   },
                   "instructions": {
@@ -15558,6 +15558,7 @@
                   "2.0",
                   "3.0",
                   "3.1",
+                  "3.2",
                   null
                 ],
                 "description": "The OpenAPI or Swagger major and minor version the Spec declares. A Swagger 2.0 Spec reports 2.0 and is converted to OpenAPI 3 before generation. Null for GraphQL.",
@@ -15867,6 +15868,7 @@
                   "2.0",
                   "3.0",
                   "3.1",
+                  "3.2",
                   null
                 ],
                 "description": "The OpenAPI or Swagger major and minor version the Spec declares. A Swagger 2.0 Spec reports 2.0 and is converted to OpenAPI 3 before generation. Null for GraphQL.",
@@ -16204,7 +16206,7 @@
     },
     {
       "operation": "organization.get",
-      "signature": "client.Organization.Get(ctx)",
+      "signature": "client.Organization.Get(ctx, params)",
       "method": "GET",
       "path": "/organization",
       "summary": "Get the Organization",
@@ -16519,7 +16521,7 @@
     },
     {
       "operation": "apiKeys.create",
-      "signature": "client.APIKeys.Create(ctx, body)",
+      "signature": "client.APIKeys.Create(ctx, params)",
       "method": "POST",
       "path": "/api-keys",
       "summary": "Create an API key",
@@ -16609,7 +16611,7 @@
     },
     {
       "operation": "apiKeys.get",
-      "signature": "client.APIKeys.Get(ctx, apiKeyID)",
+      "signature": "client.APIKeys.Get(ctx, apiKeyID, params)",
       "method": "GET",
       "path": "/api-keys/{api_key_id}",
       "summary": "Get an API key",

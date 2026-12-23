@@ -3,6 +3,22 @@
 
 
 
+## 0.30.0 (2026-12-23)
+
+### Breaking changes
+
+- Every method takes a params pointer before its options. It may be `nil`: `client.Organization.Get(ctx, nil)`.
+- Body fields are now in the method's params struct, such as `DraftsUpdateParams`. `DraftUpdateRequest`, similar request types and the types ending in `Input2` are gone.
+- `RateLimitedError` is `RateLimitError`. `InternalServerError` and `BadGatewayError` are `ServerError`.
+- Enum types are named for the type or method they belong to.
+- `AsX()` on a union can return `*UnionMismatchError`. It used to return a struct with empty fields.
+- `SpecAuthenticationOauthDefaults` is `SpecAuthenticationOAuthDefaults`.
+
+### Changed
+
+- A Spec's `openapi_version` can now be `3.2`.
+- The reference text says what happens to open Draft pull requests when you delete a Project or Target.
+
 ## 0.29.0 (2026-12-22) (53 breaking)
 
 ### Changed
