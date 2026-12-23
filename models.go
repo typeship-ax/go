@@ -233,7 +233,7 @@ func (v *URLSpecSourceSettingsInput) UnmarshalJSON(data []byte) error {
 // InlineSpecSourceInput is an API model.
 type InlineSpecSourceInput struct {
 	Type string `json:"type"`
-	// Raw Spec text (OpenAPI JSON or YAML, or GraphQL SDL). Up to 4 MB, because the request body carries it; send Specs up to 10 MB by URL. An inline Spec cannot reference other documents.
+	// Raw Spec text (OpenAPI JSON or YAML, or GraphQL SDL). Up to 4 MB, because the request body carries it; send Specs up to 20 MB by URL. An inline Spec cannot reference other documents.
 	Inline string `json:"inline"`
 }
 
