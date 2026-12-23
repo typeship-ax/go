@@ -2119,7 +2119,7 @@
     },
     {
       "operation": "projects.get",
-      "signature": "client.Projects.Get(ctx, projectID)",
+      "signature": "client.Projects.Get(ctx, projectID, params)",
       "method": "GET",
       "path": "/projects/{project_id}",
       "summary": "Get a Project",
@@ -4954,7 +4954,7 @@
     },
     {
       "operation": "specRevisions.get",
-      "signature": "client.SpecRevisions.Get(ctx, specRevisionID)",
+      "signature": "client.SpecRevisions.Get(ctx, specRevisionID, params)",
       "method": "GET",
       "path": "/spec-revisions/{spec_revision_id}",
       "summary": "Get a Spec Revision",
@@ -8046,7 +8046,7 @@
     },
     {
       "operation": "deliveries.create",
-      "signature": "client.Deliveries.Create(ctx, body, params)",
+      "signature": "client.Deliveries.Create(ctx, params)",
       "method": "POST",
       "path": "/deliveries",
       "summary": "Create a Delivery",
@@ -8686,7 +8686,7 @@
     },
     {
       "operation": "deliveries.get",
-      "signature": "client.Deliveries.Get(ctx, deliveryID)",
+      "signature": "client.Deliveries.Get(ctx, deliveryID, params)",
       "method": "GET",
       "path": "/deliveries/{delivery_id}",
       "summary": "Get a Delivery",
@@ -9353,7 +9353,7 @@
     },
     {
       "operation": "generations.get",
-      "signature": "client.Generations.Get(ctx, generationID)",
+      "signature": "client.Generations.Get(ctx, generationID, params)",
       "method": "GET",
       "path": "/generations/{generation_id}",
       "summary": "Get a Generation",
@@ -10204,7 +10204,7 @@
     },
     {
       "operation": "authenticationChecks.create",
-      "signature": "client.AuthenticationChecks.Create(ctx, body)",
+      "signature": "client.AuthenticationChecks.Create(ctx, params)",
       "method": "POST",
       "path": "/authentication-checks",
       "summary": "Check a Target's authentication",
@@ -10491,7 +10491,7 @@
     },
     {
       "operation": "authenticationChecks.get",
-      "signature": "client.AuthenticationChecks.Get(ctx, authenticationCheckID)",
+      "signature": "client.AuthenticationChecks.Get(ctx, authenticationCheckID, params)",
       "method": "GET",
       "path": "/authentication-checks/{authentication_check_id}",
       "summary": "Get an authentication check",
@@ -10844,7 +10844,7 @@
     },
     {
       "operation": "hostedOrigins.get",
-      "signature": "client.HostedOrigins.Get(ctx, hostedOriginID)",
+      "signature": "client.HostedOrigins.Get(ctx, hostedOriginID, params)",
       "method": "GET",
       "path": "/hosted-origins/{hosted_origin_id}",
       "summary": "Get a hosted origin",
@@ -10982,7 +10982,7 @@
     },
     {
       "operation": "hostedOrigins.verify",
-      "signature": "client.HostedOrigins.Verify(ctx, hostedOriginID)",
+      "signature": "client.HostedOrigins.Verify(ctx, hostedOriginID, params)",
       "method": "POST",
       "path": "/hosted-origins/{hosted_origin_id}/verify",
       "summary": "Verify a hosted origin",
@@ -12135,7 +12135,7 @@
     },
     {
       "operation": "drafts.resolve",
-      "signature": "client.Drafts.Resolve(ctx, draftID, body)",
+      "signature": "client.Drafts.Resolve(ctx, draftID, params)",
       "method": "POST",
       "path": "/drafts/{draft_id}/resolve",
       "summary": "Resolve Draft conflicts",
@@ -12576,7 +12576,7 @@
     },
     {
       "operation": "drafts.recover",
-      "signature": "client.Drafts.Recover(ctx, draftID, body)",
+      "signature": "client.Drafts.Recover(ctx, draftID, params)",
       "method": "POST",
       "path": "/drafts/{draft_id}/recover",
       "summary": "Recover a Draft's history",
@@ -13587,7 +13587,7 @@
     },
     {
       "operation": "releases.get",
-      "signature": "client.Releases.Get(ctx, releaseID)",
+      "signature": "client.Releases.Get(ctx, releaseID, params)",
       "method": "GET",
       "path": "/releases/{release_id}",
       "summary": "Get a Release",
@@ -15558,6 +15558,7 @@
                   "2.0",
                   "3.0",
                   "3.1",
+                  "3.2",
                   null
                 ],
                 "description": "The OpenAPI or Swagger major and minor version the Spec declares. A Swagger 2.0 Spec reports 2.0 and is converted to OpenAPI 3 before generation. Null for GraphQL.",
@@ -15867,6 +15868,7 @@
                   "2.0",
                   "3.0",
                   "3.1",
+                  "3.2",
                   null
                 ],
                 "description": "The OpenAPI or Swagger major and minor version the Spec declares. A Swagger 2.0 Spec reports 2.0 and is converted to OpenAPI 3 before generation. Null for GraphQL.",
@@ -16204,7 +16206,7 @@
     },
     {
       "operation": "organization.get",
-      "signature": "client.Organization.Get(ctx)",
+      "signature": "client.Organization.Get(ctx, params)",
       "method": "GET",
       "path": "/organization",
       "summary": "Get the Organization",
@@ -16519,7 +16521,7 @@
     },
     {
       "operation": "apiKeys.create",
-      "signature": "client.APIKeys.Create(ctx, body)",
+      "signature": "client.APIKeys.Create(ctx, params)",
       "method": "POST",
       "path": "/api-keys",
       "summary": "Create an API key",
@@ -16609,7 +16611,7 @@
     },
     {
       "operation": "apiKeys.get",
-      "signature": "client.APIKeys.Get(ctx, apiKeyID)",
+      "signature": "client.APIKeys.Get(ctx, apiKeyID, params)",
       "method": "GET",
       "path": "/api-keys/{api_key_id}",
       "summary": "Get an API key",

@@ -24,7 +24,7 @@ Free includes one saved Project, all selected Targets, and the first 25 operatio
 Safety: **write** · Authentication: **required**
 
 ```go
-result, err := client.Projects.Create(ctx, typeship.ProjectsCreateParams{Name: "Parcel API", Spec: typeship.SpecFields{Source: typeship.SpecSourceInputOfURL(typeship.URLSpecSourceInput{Type: "url", URL: typeship.URLSpecSourceSettingsInput{Href: "https://api.parcel.example/openapi.json"}})}, Targets: []typeship.InitialTargetFields{typeship.InitialTargetFields{Name: "Parcel CLI", Type: typeship.TargetTypeCLI, Deliveries: []typeship.DeliveryInput{typeship.DeliveryInputOfRepository(typeship.RepositoryDeliveryInput{Type: "repository", Repository: typeship.RepositoryDeliverySettingsInput{Provider: typeship.RepositoryProviderGithub, Identifier: typeship.RepositoryIdentifier("parcel-example/parcel-client"), PublishOnMerge: typeship.Ptr(false)}})}}}})
+result, err := client.Projects.Create(ctx, &typeship.ProjectsCreateParams{Name: "Parcel API", Spec: typeship.SpecFields{Source: typeship.SpecSourceInputOfURL(typeship.URLSpecSourceInput{Type: "url", URL: typeship.URLSpecSourceSettingsInput{Href: "https://api.parcel.example/openapi.json"}})}, Targets: []typeship.InitialTargetFields{typeship.InitialTargetFields{Name: "Parcel CLI", Type: typeship.TargetTypeCLI, Deliveries: []typeship.DeliveryInput{typeship.DeliveryInputOfRepository(typeship.RepositoryDeliveryInput{Type: "repository", Repository: typeship.RepositoryDeliverySettingsInput{Provider: typeship.RepositoryProviderGithub, Identifier: typeship.RepositoryIdentifier("parcel-example/parcel-client"), PublishOnMerge: typeship.Ptr(false)}})}}}})
 if err != nil {
 	return err
 }
@@ -73,7 +73,7 @@ for item, err := range client.Projects.List(ctx, nil).All() {
 Returns: `*Iter[Project]` — auto-paginating (`for item, err := range ....All()` walks every page)
 Errors: `*BadRequestError` (400), `*UnauthorizedError` (401), `*ForbiddenError` (403), `*RateLimitError` (429), `*ServerError` (500)
 
-### `client.Projects.Get(ctx, projectID)`
+### `client.Projects.Get(ctx, projectID, params)`
 
 Get a Project
 
@@ -84,7 +84,7 @@ Returns the Project's settings and Spec ID. List its Targets separately to retri
 Safety: **read** · Authentication: **required**
 
 ```go
-result, err := client.Projects.Get(ctx, "prj_4f8k2m7x9q1v6b3n")
+result, err := client.Projects.Get(ctx, "prj_4f8k2m7x9q1v6b3n", nil)
 if err != nil {
 	return err
 }
@@ -115,7 +115,7 @@ See [conditional writes](https://typeship.dev/docs/typeship-api#conditional-writ
 Safety: **destructive** · Authentication: **required**
 
 ```go
-result, err := client.Projects.Update(ctx, "prj_4f8k2m7x9q1v6b3n", typeship.ProjectsUpdateParams{AutoGenerate: typeship.Ptr(false)})
+result, err := client.Projects.Update(ctx, "prj_4f8k2m7x9q1v6b3n", &typeship.ProjectsUpdateParams{AutoGenerate: typeship.Ptr(false)})
 if err != nil {
 	return err
 }
@@ -280,7 +280,7 @@ See [conditional writes](https://typeship.dev/docs/typeship-api#conditional-writ
 Safety: **write** · Authentication: **required**
 
 ```go
-result, err := client.Specs.Update(ctx, "spec_2p8m4q7k1v9d6h3c", typeship.SpecsUpdateParams{Source: typeship.Ptr(typeship.SpecSourceInputOfURL(typeship.URLSpecSourceInput{Type: "url", URL: typeship.URLSpecSourceSettingsInput{Href: "https://api.parcel.example/openapi.json"}}))})
+result, err := client.Specs.Update(ctx, "spec_2p8m4q7k1v9d6h3c", &typeship.SpecsUpdateParams{Source: typeship.Ptr(typeship.SpecSourceInputOfURL(typeship.URLSpecSourceInput{Type: "url", URL: typeship.URLSpecSourceSettingsInput{Href: "https://api.parcel.example/openapi.json"}}))})
 if err != nil {
 	return err
 }
@@ -361,7 +361,7 @@ for item, err := range client.SpecRevisions.List(ctx, nil).All() {
 Returns: `*Iter[SpecRevision]` — auto-paginating (`for item, err := range ....All()` walks every page)
 Errors: `*BadRequestError` (400), `*UnauthorizedError` (401), `*ForbiddenError` (403), `*NotFoundError` (404), `*RateLimitError` (429), `*ServerError` (500)
 
-### `client.SpecRevisions.Get(ctx, specRevisionID)`
+### `client.SpecRevisions.Get(ctx, specRevisionID, params)`
 
 Get a Spec Revision
 
@@ -372,7 +372,7 @@ Returns metadata for a saved Spec Revision. List its source files and resolved d
 Safety: **read** · Authentication: **required**
 
 ```go
-result, err := client.SpecRevisions.Get(ctx, "srev_6m1q8v4k2p9d7h3c")
+result, err := client.SpecRevisions.Get(ctx, "srev_6m1q8v4k2p9d7h3c", nil)
 if err != nil {
 	return err
 }
@@ -432,7 +432,7 @@ A `502 follow_up_failed` means the Target was created, but its Generation could 
 Safety: **write** · Authentication: **required**
 
 ```go
-result, err := client.Targets.Create(ctx, typeship.TargetsCreateParams{ProjectID: typeship.ProjectID("prj_4f8k2m7x9q1v6b3n"), Name: "Parcel CLI", Type: typeship.TargetTypeCLI, Deliveries: []typeship.DeliveryInput{typeship.DeliveryInputOfRepository(typeship.RepositoryDeliveryInput{Type: "repository", Repository: typeship.RepositoryDeliverySettingsInput{Provider: typeship.RepositoryProviderGithub, Identifier: typeship.RepositoryIdentifier("parcel-example/parcel-client"), PublishOnMerge: typeship.Ptr(false)}})}})
+result, err := client.Targets.Create(ctx, &typeship.TargetsCreateParams{ProjectID: typeship.ProjectID("prj_4f8k2m7x9q1v6b3n"), Name: "Parcel CLI", Type: typeship.TargetTypeCLI, Deliveries: []typeship.DeliveryInput{typeship.DeliveryInputOfRepository(typeship.RepositoryDeliveryInput{Type: "repository", Repository: typeship.RepositoryDeliverySettingsInput{Provider: typeship.RepositoryProviderGithub, Identifier: typeship.RepositoryIdentifier("parcel-example/parcel-client"), PublishOnMerge: typeship.Ptr(false)}})}})
 if err != nil {
 	return err
 }
@@ -450,8 +450,8 @@ Body (required):
 | `params.ProjectID` | `ProjectID` | yes |  |
 | `params.Name` | `string` | yes |  |
 | `params.Type` | `TargetType` | yes |  |
-| `params.Status` | `*Status` | no |  |
-| `params.ReleaseChannel` | `*ReleaseChannel` | no |  |
+| `params.Status` | `*TargetsCreateParamsStatus` | no |  |
+| `params.ReleaseChannel` | `*TargetsCreateParamsReleaseChannel` | no |  |
 | `params.Checks` | `*TargetChecksInput` | no |  |
 | `params.Config` | `*Nullable[TargetConfigInput]` | no | Target-specific overrides merged over Project.config. GraphQL settings are rejected here and belong to the Spec. |
 | `params.Deliveries` | `[]DeliveryInput` | no |  |
@@ -480,7 +480,7 @@ for item, err := range client.Targets.List(ctx, nil).All() {
 | --- | --- | --- | --- | --- |
 | `params.Limit` | query | `*int64` | no | Maximum number of resources to return. Omit for 20; otherwise supply base-10 digits representing an integer from 1 to 100. Empty, malformed, or out-of-range values return 400 input_invalid. List query parameters must appear only once; repeated or unrecognized parameters return 400 query_param_invalid. |
 | `params.Cursor` | query | `*string` | no | Opaque cursor from the preceding page's next_cursor. Valid only for the same organization, operation, filters, and ordering that issued it. Omit to start at the first page. Empty or malformed cursors, and cursors issued for different filters, return 400 cursor_invalid; start again from the first page. Repeated cursors return 400 query_param_invalid. The page limit may change between requests. |
-| `params.Status` | query | `*Status` | no | Only Targets with this status. |
+| `params.Status` | query | `*TargetsListParamsStatus` | no | Only Targets with this status. |
 | `params.Type` | query | `*TargetType` | no | Only Targets of this type. |
 | `params.ProjectID` | query | `*ProjectID` | no | Only Targets in this Project. |
 
@@ -531,7 +531,7 @@ See [conditional writes](https://typeship.dev/docs/typeship-api#conditional-writ
 Safety: **write** · Authentication: **required**
 
 ```go
-result, err := client.Targets.Update(ctx, "tgt_5m8q2v7k1p9d4h6c", typeship.TargetsUpdateParams{Status: typeship.Ptr(typeship.StatusDisabled)})
+result, err := client.Targets.Update(ctx, "tgt_5m8q2v7k1p9d4h6c", &typeship.TargetsUpdateParams{Status: typeship.Ptr(typeship.TargetsUpdateParamsStatusDisabled)})
 if err != nil {
 	return err
 }
@@ -549,8 +549,8 @@ Body (required):
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `params.Name` | `*string` | no |  |
-| `params.Status` | `*Status` | no |  |
-| `params.ReleaseChannel` | `*ReleaseChannel` | no |  |
+| `params.Status` | `*TargetsUpdateParamsStatus` | no |  |
+| `params.ReleaseChannel` | `*TargetsUpdateParamsReleaseChannel` | no |  |
 | `params.Checks` | `*TargetChecksInput` | no |  |
 | `params.Config` | `*Nullable[TargetConfigInput]` | no | Replaces the complete stored override object. Send null or an empty object to resume Project inheritance. Effective values merge over Project.config; GraphQL settings belong to the Spec. |
 
@@ -599,7 +599,7 @@ Checks the repository tag, package metadata, and registry artifact, then records
 Safety: **write** · Authentication: **required**
 
 ```go
-result, err := client.Targets.Adopt(ctx, "tgt_5m8q2v7k1p9d4h6c", typeship.TargetsAdoptParams{Version: "1.0.0", Tag: "v1.0.0"})
+result, err := client.Targets.Adopt(ctx, "tgt_5m8q2v7k1p9d4h6c", &typeship.TargetsAdoptParams{Version: "1.0.0", Tag: "v1.0.0"})
 if err != nil {
 	return err
 }
@@ -623,7 +623,7 @@ Errors: `*BadRequestError` (400), `*UnauthorizedError` (401), `*ForbiddenError` 
 
 ## deliveries
 
-### `client.Deliveries.Create(ctx, body, params)`
+### `client.Deliveries.Create(ctx, params)`
 
 Create a Delivery
 
@@ -638,7 +638,7 @@ A `502 follow_up_failed` means the Delivery was saved, but updating its Draft pu
 Safety: **write** · Authentication: **required**
 
 ```go
-result, err := client.Deliveries.Create(ctx, typeship.DeliveryCreateRequest{}, nil)
+result, err := client.Deliveries.Create(ctx, &typeship.DeliveriesCreateParams{Body: typeship.DeliveryCreateRequestOfRepository(typeship.RepositoryDeliveryCreateRequest{TargetID: typeship.TargetID("tgt_5m8q2v7k1p9d4h6c"), Type: "repository", Repository: typeship.RepositoryDeliverySettingsInput{Provider: typeship.RepositoryProviderGithub, Identifier: typeship.RepositoryIdentifier("parcel-example/parcel-client"), PublishOnMerge: typeship.Ptr(false)}})})
 if err != nil {
 	return err
 }
@@ -649,7 +649,11 @@ fmt.Println(result)
 | --- | --- | --- | --- | --- |
 | `params.IdempotencyKey` | header | `*string` | no | Identifies one logical write for 24 hours. The key is scoped to the authenticated organization and operation; generation without an organization uses a hashed network identity. Retrying the same method, path, query, If-Match header, and JSON body replays the original response. Reusing the key with changed intent returns 409. After expiry the key starts a new write. |
 
-Body: `DeliveryCreateRequest` (required)
+Body (required):
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `params.Body` | `DeliveryCreateRequest` | yes |  |
 
 Returns: `(*DeliveryResponse, error)`
 Errors: `*BadRequestError` (400), `*UnauthorizedError` (401), `*PaymentRequiredError` (402), `*ForbiddenError` (403), `*NotFoundError` (404), `*ConflictError` (409), `*UnprocessableEntityError` (422), `*RateLimitError` (429), `*ServerError` (500), `*ServerError` (502)
@@ -676,14 +680,14 @@ for item, err := range client.Deliveries.List(ctx, nil).All() {
 | `params.Limit` | query | `*int64` | no | Maximum number of resources to return. Omit for 20; otherwise supply base-10 digits representing an integer from 1 to 100. Empty, malformed, or out-of-range values return 400 input_invalid. List query parameters must appear only once; repeated or unrecognized parameters return 400 query_param_invalid. |
 | `params.Cursor` | query | `*string` | no | Opaque cursor from the preceding page's next_cursor. Valid only for the same organization, operation, filters, and ordering that issued it. Omit to start at the first page. Empty or malformed cursors, and cursors issued for different filters, return 400 cursor_invalid; start again from the first page. Repeated cursors return 400 query_param_invalid. The page limit may change between requests. |
 | `params.ProjectID` | query | `*ProjectID` | no | Only Deliveries of Targets in this Project. |
-| `params.Status` | query | `*RepositoryDeliveryStatus` | no | Only Deliveries with this status. |
+| `params.Status` | query | `*DeliveriesListParamsStatus` | no | Only Deliveries with this status. |
 | `params.Type` | query | `*DeliveriesListParamsType` | no | Only Deliveries of this type. |
 | `params.TargetID` | query | `*TargetID` | no | Only Deliveries of this Target. |
 
 Returns: `*Iter[Delivery]` — auto-paginating (`for item, err := range ....All()` walks every page)
 Errors: `*BadRequestError` (400), `*UnauthorizedError` (401), `*ForbiddenError` (403), `*NotFoundError` (404), `*RateLimitError` (429), `*ServerError` (500)
 
-### `client.Deliveries.Get(ctx, deliveryID)`
+### `client.Deliveries.Get(ctx, deliveryID, params)`
 
 Get a Delivery
 
@@ -694,7 +698,7 @@ Returns the configured repository or hosted MCP Delivery for a Target. A Deliver
 Safety: **read** · Authentication: **required**
 
 ```go
-result, err := client.Deliveries.Get(ctx, "dlv_4q8m2v7k1p9d5h6c")
+result, err := client.Deliveries.Get(ctx, "dlv_4q8m2v7k1p9d5h6c", nil)
 if err != nil {
 	return err
 }
@@ -725,7 +729,7 @@ See [conditional writes](https://typeship.dev/docs/typeship-api#conditional-writ
 Safety: **write** · Authentication: **required**
 
 ```go
-result, err := client.Deliveries.Update(ctx, "dlv_4q8m2v7k1p9d5h6c", typeship.DeliveriesUpdateParams{Repository: typeship.RepositoryDeliverySettingsInput{Provider: typeship.RepositoryProviderGithub, Identifier: typeship.RepositoryIdentifier("parcel-example/parcel-client"), PublishOnMerge: typeship.Ptr(true)}})
+result, err := client.Deliveries.Update(ctx, "dlv_4q8m2v7k1p9d5h6c", &typeship.DeliveriesUpdateParams{Repository: typeship.RepositoryDeliverySettingsInput{Provider: typeship.RepositoryProviderGithub, Identifier: typeship.RepositoryIdentifier("parcel-example/parcel-client"), PublishOnMerge: typeship.Ptr(true)}})
 if err != nil {
 	return err
 }
@@ -778,7 +782,7 @@ Errors: `*BadRequestError` (400), `*UnauthorizedError` (401), `*PaymentRequiredE
 
 ## generations
 
-### `client.Generations.Get(ctx, generationID)`
+### `client.Generations.Get(ctx, generationID, params)`
 
 Get a Generation
 
@@ -789,7 +793,7 @@ Returns the status of that Generation. `queued` and `running` mean generation is
 Safety: **read** · Authentication: **required**
 
 ```go
-result, err := client.Generations.Get(ctx, "gen_7h2p5d9c3m8w1k6q")
+result, err := client.Generations.Get(ctx, "gen_7h2p5d9c3m8w1k6q", nil)
 if err != nil {
 	return err
 }
@@ -896,7 +900,7 @@ for item, err := range client.AuthenticationChecks.List(ctx, nil).All() {
 Returns: `*Iter[AuthenticationCheck]` — auto-paginating (`for item, err := range ....All()` walks every page)
 Errors: `*BadRequestError` (400), `*UnauthorizedError` (401), `*ForbiddenError` (403), `*NotFoundError` (404), `*RateLimitError` (429), `*ServerError` (500)
 
-### `client.AuthenticationChecks.Create(ctx, body)`
+### `client.AuthenticationChecks.Create(ctx, params)`
 
 Check a Target's authentication
 
@@ -913,19 +917,27 @@ A `409 resource_changed` means the Target's settings changed during the check, s
 Safety: **write** · Authentication: **required**
 
 ```go
-result, err := client.AuthenticationChecks.Create(ctx, typeship.AuthenticationCheckCreateRequest{TargetID: typeship.TargetID("tgt_5m8q2v7k1p9d4h6c"), Type: typeship.AuthenticationCheckTypeCredentials, Expectations: []typeship.AuthenticationCheckCreateRequestExpectationsItem{typeship.AuthenticationCheckCreateRequestExpectationsItem{Type: typeship.AuthenticationIdentityTypeAccount, Pointer: "/account/id"}}})
+result, err := client.AuthenticationChecks.Create(ctx, &typeship.AuthenticationChecksCreateParams{TargetID: typeship.TargetID("tgt_5m8q2v7k1p9d4h6c"), Type: typeship.AuthenticationCheckTypeCredentials, Expectations: []typeship.AuthenticationChecksCreateParamsExpectationsItem{typeship.AuthenticationChecksCreateParamsExpectationsItem{Type: typeship.AuthenticationIdentityTypeAccount, Pointer: "/account/id"}}, Credentials: map[string]typeship.AuthenticationChecksCreateParamsCredentialsValue{"bearerAuth": typeship.AuthenticationChecksCreateParamsCredentialsValueOfString("sk_test_parcel")}})
 if err != nil {
 	return err
 }
 fmt.Println(result)
 ```
 
-Body: `AuthenticationCheckCreateRequest` (required)
+Body (required):
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `params.TargetID` | `TargetID` | yes |  |
+| `params.Environment` | `*string` | no | A declared API environment. Omit for the default API. |
+| `params.Type` | `AuthenticationCheckType` | yes | browser needs an active CLI Target whose API signs in with browser OAuth. |
+| `params.Expectations` | `[]AuthenticationChecksCreateParamsExpectationsItem` | yes | The identity to confirm, each type once. |
+| `params.Credentials` | `map[string]AuthenticationChecksCreateParamsCredentialsValue` | no | Required for credentials checks and refused for browser checks. Keyed by the security scheme names in the Target's authentication; a basic scheme takes username and password. Typeship never stores them. |
 
 Returns: `(*AuthenticationCheckCreateResponse, error)`
 Errors: `*BadRequestError` (400), `*UnauthorizedError` (401), `*ForbiddenError` (403), `*NotFoundError` (404), `*ConflictError` (409), `*RateLimitError` (429), `*ServerError` (500)
 
-### `client.AuthenticationChecks.Get(ctx, authenticationCheckID)`
+### `client.AuthenticationChecks.Get(ctx, authenticationCheckID, params)`
 
 Get an authentication check
 
@@ -934,7 +946,7 @@ Get an authentication check
 Safety: **read** · Authentication: **required**
 
 ```go
-result, err := client.AuthenticationChecks.Get(ctx, "achk_3v8q1m6k2p9d4h7c")
+result, err := client.AuthenticationChecks.Get(ctx, "achk_3v8q1m6k2p9d4h7c", nil)
 if err != nil {
 	return err
 }
@@ -982,7 +994,7 @@ for item, err := range client.HostedOrigins.List(ctx, nil).All() {
 Returns: `*Iter[HostedOrigin]` — auto-paginating (`for item, err := range ....All()` walks every page)
 Errors: `*BadRequestError` (400), `*UnauthorizedError` (401), `*ForbiddenError` (403), `*NotFoundError` (404), `*RateLimitError` (429), `*ServerError` (500)
 
-### `client.HostedOrigins.Get(ctx, hostedOriginID)`
+### `client.HostedOrigins.Get(ctx, hostedOriginID, params)`
 
 Get a hosted origin
 
@@ -993,7 +1005,7 @@ Returns the origin, its status, and the DNS record or file that verifies it. An 
 Safety: **read** · Authentication: **required**
 
 ```go
-result, err := client.HostedOrigins.Get(ctx, "hor_6k2m9q4v1p8d3h7c")
+result, err := client.HostedOrigins.Get(ctx, "hor_6k2m9q4v1p8d3h7c", nil)
 if err != nil {
 	return err
 }
@@ -1007,7 +1019,7 @@ fmt.Println(result)
 Returns: `(*HostedOriginResponse, error)`
 Errors: `*BadRequestError` (400), `*UnauthorizedError` (401), `*ForbiddenError` (403), `*NotFoundError` (404), `*RateLimitError` (429), `*ServerError` (500)
 
-### `client.HostedOrigins.Verify(ctx, hostedOriginID)`
+### `client.HostedOrigins.Verify(ctx, hostedOriginID, params)`
 
 Verify a hosted origin
 
@@ -1020,7 +1032,7 @@ A `502 origin_unreachable` means the proof was not found and at least one of the
 Safety: **write** · Authentication: **required**
 
 ```go
-result, err := client.HostedOrigins.Verify(ctx, "hor_6k2m9q4v1p8d3h7c")
+result, err := client.HostedOrigins.Verify(ctx, "hor_6k2m9q4v1p8d3h7c", nil)
 if err != nil {
 	return err
 }
@@ -1109,7 +1121,7 @@ See [conditional writes](https://typeship.dev/docs/typeship-api#conditional-writ
 Safety: **write** · Authentication: **required**
 
 ```go
-result, err := client.Drafts.Update(ctx, "drf_3q7m1v8k2p5d9h4c", typeship.DraftsUpdateParams{VersionNext: typeship.Ptr("1.1.0")})
+result, err := client.Drafts.Update(ctx, "drf_3q7m1v8k2p5d9h4c", &typeship.DraftsUpdateParams{VersionNext: typeship.Ptr("1.1.0")})
 if err != nil {
 	return err
 }
@@ -1131,7 +1143,7 @@ Body (required):
 Returns: `(*DraftResponse, error)`
 Errors: `*BadRequestError` (400), `*UnauthorizedError` (401), `*ForbiddenError` (403), `*NotFoundError` (404), `*ConflictError` (409), `*PreconditionFailedError` (412), `*UnprocessableEntityError` (422), `*RateLimitError` (429), `*ServerError` (500), `*ServerError` (502)
 
-### `client.Drafts.Resolve(ctx, draftID, body)`
+### `client.Drafts.Resolve(ctx, draftID, params)`
 
 Resolve Draft conflicts
 
@@ -1144,7 +1156,7 @@ Conflict decisions are saved together and can be replaced until applied. Choosin
 Safety: **destructive** · Authentication: **required**
 
 ```go
-result, err := client.Drafts.Resolve(ctx, "drf_3q7m1v8k2p5d9h4c", typeship.DraftResolveRequest{ExpectedHeadSha: typeship.GitShaInput("0123456789abcdef0123456789abcdef01234567"), Resolutions: []typeship.DraftConflictDecision{typeship.DraftConflictDecisionOfContent(typeship.DraftContentDecision{Path: "src/index.ts", Keep: "content", Content: "export { ParcelClient } from \"./client.js\";\nexport type { Shipment, Label } from \"./types.js\";\nexport { createParcelClient } from \"./helper.js\";\n", Mode: typeship.GitFileMode100644})}})
+result, err := client.Drafts.Resolve(ctx, "drf_3q7m1v8k2p5d9h4c", &typeship.DraftsResolveParams{ExpectedHeadSha: typeship.GitShaInput("0123456789abcdef0123456789abcdef01234567"), Resolutions: []typeship.DraftConflictDecision{typeship.DraftConflictDecisionOfContent(typeship.DraftContentDecision{Path: "src/index.ts", Keep: "content", Content: "export { ParcelClient } from \"./client.js\";\nexport type { Shipment, Label } from \"./types.js\";\nexport { createParcelClient } from \"./helper.js\";\n", Mode: typeship.GitFileMode100644})}})
 if err != nil {
 	return err
 }
@@ -1155,12 +1167,17 @@ fmt.Println(result)
 | --- | --- | --- | --- | --- |
 | `draftID` | path | `string` | yes | — |
 
-Body: `DraftResolveRequest` (required)
+Body (required):
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `params.ExpectedHeadSha` | `GitShaInput` | yes | The Draft's head_sha. A newer Draft commit returns 409 resource_changed without saving. |
+| `params.Resolutions` | `[]DraftConflictDecision` | yes | Unique current conflict or customized paths. Choose generated to discard a customization, including a Draft-only file. Final file content must total at most 2 MiB. Decisions apply together or not at all. |
 
 Returns: `(*DraftResponse, error)`
 Errors: `*BadRequestError` (400), `*UnauthorizedError` (401), `*ForbiddenError` (403), `*NotFoundError` (404), `*ConflictError` (409), `*RateLimitError` (429), `*ServerError` (500)
 
-### `client.Drafts.Recover(ctx, draftID, body)`
+### `client.Drafts.Recover(ctx, draftID, params)`
 
 Recover a Draft's history
 
@@ -1171,7 +1188,7 @@ When the Draft has status `action_required` and reason `history_rewritten`, revi
 Safety: **write** · Authentication: **required**
 
 ```go
-result, err := client.Drafts.Recover(ctx, "drf_3q7m1v8k2p5d9h4c", typeship.DraftRecoverRequest{ExpectedDefaultSha: typeship.GitShaInput("89abcdef0123456789abcdef0123456789abcdef"), ExpectedHeadSha: typeship.Ptr(typeship.GitShaInput("0123456789abcdef0123456789abcdef01234567"))})
+result, err := client.Drafts.Recover(ctx, "drf_3q7m1v8k2p5d9h4c", &typeship.DraftsRecoverParams{ExpectedDefaultSha: typeship.GitShaInput("89abcdef0123456789abcdef0123456789abcdef"), ExpectedHeadSha: typeship.Ptr(typeship.GitShaInput("0123456789abcdef0123456789abcdef01234567"))})
 if err != nil {
 	return err
 }
@@ -1182,7 +1199,12 @@ fmt.Println(result)
 | --- | --- | --- | --- | --- |
 | `draftID` | path | `string` | yes | — |
 
-Body: `DraftRecoverRequest` (required)
+Body (required):
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `params.ExpectedDefaultSha` | `GitShaInput` | yes | The Draft's history_recovery.default_sha. |
+| `params.ExpectedHeadSha` | `*GitShaInput` | yes | The Draft's history_recovery.head_sha; null when the Draft branch is absent. |
 
 Returns: `(*DraftResponse, error)`
 Errors: `*BadRequestError` (400), `*UnauthorizedError` (401), `*ForbiddenError` (403), `*NotFoundError` (404), `*ConflictError` (409), `*RateLimitError` (429), `*ServerError` (500)
@@ -1244,13 +1266,13 @@ for item, err := range client.Releases.List(ctx, nil).All() {
 | `params.Limit` | query | `*int64` | no | Maximum number of resources to return. Omit for 20; otherwise supply base-10 digits representing an integer from 1 to 100. Empty, malformed, or out-of-range values return 400 input_invalid. List query parameters must appear only once; repeated or unrecognized parameters return 400 query_param_invalid. |
 | `params.Cursor` | query | `*string` | no | Opaque cursor from the preceding page's next_cursor. Valid only for the same organization, operation, filters, and ordering that issued it. Omit to start at the first page. Empty or malformed cursors, and cursors issued for different filters, return 400 cursor_invalid; start again from the first page. Repeated cursors return 400 query_param_invalid. The page limit may change between requests. |
 | `params.ProjectID` | query | `*ProjectID` | no | Only Releases of Targets in this Project. |
-| `params.ReleaseChannel` | query | `*ReleaseChannel` | no | Only Releases on this channel. |
+| `params.ReleaseChannel` | query | `*ReleasesListParamsReleaseChannel` | no | Only Releases on this channel. |
 | `params.TargetID` | query | `*TargetID` | no | Only releases of this Target. |
 
 Returns: `*Iter[Release]` — auto-paginating (`for item, err := range ....All()` walks every page)
 Errors: `*BadRequestError` (400), `*UnauthorizedError` (401), `*ForbiddenError` (403), `*NotFoundError` (404), `*RateLimitError` (429), `*ServerError` (500)
 
-### `client.Releases.Get(ctx, releaseID)`
+### `client.Releases.Get(ctx, releaseID, params)`
 
 Get a Release
 
@@ -1259,7 +1281,7 @@ Get a Release
 Safety: **read** · Authentication: **required**
 
 ```go
-result, err := client.Releases.Get(ctx, "rel_7m2q8v4k1p9d5h6c")
+result, err := client.Releases.Get(ctx, "rel_7m2q8v4k1p9d5h6c", nil)
 if err != nil {
 	return err
 }
@@ -1359,7 +1381,7 @@ Supports [idempotent retries](https://typeship.dev/docs/typeship-api/idempotency
 Safety: **write** · Authentication: **optional**
 
 ```go
-result, err := client.Packages.Create(ctx, typeship.PackagesCreateParams{Type: typeship.TargetTypeCLI, Source: typeship.SpecSourceInputOfURL(typeship.URLSpecSourceInput{Type: "url", URL: typeship.URLSpecSourceSettingsInput{Href: "https://typeship.dev/examples/petstore/openapi.yaml"}})})
+result, err := client.Packages.Create(ctx, &typeship.PackagesCreateParams{Type: typeship.TargetTypeCLI, Source: typeship.SpecSourceInputOfURL(typeship.URLSpecSourceInput{Type: "url", URL: typeship.URLSpecSourceSettingsInput{Href: "https://typeship.dev/examples/petstore/openapi.yaml"}})})
 if err != nil {
 	return err
 }
@@ -1467,7 +1489,7 @@ Errors: `*BadRequestError` (400), `*UnauthorizedError` (401), `*ForbiddenError` 
 
 ## organization
 
-### `client.Organization.Get(ctx)`
+### `client.Organization.Get(ctx, params)`
 
 Get the Organization
 
@@ -1478,7 +1500,7 @@ Returns the organization associated with your credential. Use it to check which 
 Safety: **read** · Authentication: **required**
 
 ```go
-result, err := client.Organization.Get(ctx)
+result, err := client.Organization.Get(ctx, nil)
 if err != nil {
 	return err
 }
@@ -1549,7 +1571,7 @@ for item, err := range client.APIKeys.List(ctx, nil).All() {
 Returns: `*Iter[APIKey]` — auto-paginating (`for item, err := range ....All()` walks every page)
 Errors: `*BadRequestError` (400), `*UnauthorizedError` (401), `*ForbiddenError` (403), `*RateLimitError` (429), `*ServerError` (500)
 
-### `client.APIKeys.Create(ctx, body)`
+### `client.APIKeys.Create(ctx, params)`
 
 Create an API key
 
@@ -1566,19 +1588,23 @@ It takes no `Idempotency-Key`, because a replay would have to keep the secret. I
 Safety: **write** · Authentication: **required**
 
 ```go
-result, err := client.APIKeys.Create(ctx, typeship.APIKeyCreateRequest{Name: "Parcel deployment"})
+result, err := client.APIKeys.Create(ctx, &typeship.APIKeysCreateParams{Name: "Parcel deployment"})
 if err != nil {
 	return err
 }
 fmt.Println(result)
 ```
 
-Body: `APIKeyCreateRequest` (required)
+Body (required):
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `params.Name` | `string` | yes | Where the key will be used. It must differ from the names of the organization's other keys, including revoked ones. Leading and trailing spaces are removed. |
 
 Returns: `(*APIKeyCreateResponse, error)`
 Errors: `*BadRequestError` (400), `*UnauthorizedError` (401), `*ForbiddenError` (403), `*ConflictError` (409), `*RateLimitError` (429), `*ServerError` (500)
 
-### `client.APIKeys.Get(ctx, apiKeyID)`
+### `client.APIKeys.Get(ctx, apiKeyID, params)`
 
 Get an API key
 
@@ -1589,7 +1615,7 @@ Returns the key summary and its ETag for conditional revocation.
 Safety: **read** · Authentication: **required**
 
 ```go
-result, err := client.APIKeys.Get(ctx, "apikey_2nY8mR6pQ4vK9cH3")
+result, err := client.APIKeys.Get(ctx, "apikey_2nY8mR6pQ4vK9cH3", nil)
 if err != nil {
 	return err
 }

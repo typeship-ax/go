@@ -33,7 +33,7 @@ func main() {
 	}
 
 	ctx := context.Background()
-	result, err := client.Packages.Create(ctx, typeship.PackagesCreateParams{Type: typeship.TargetTypeCLI, Source: typeship.SpecSourceInputOfURL(typeship.URLSpecSourceInput{Type: "url", URL: typeship.URLSpecSourceSettingsInput{Href: "https://typeship.dev/examples/petstore/openapi.yaml"}})})
+	result, err := client.Packages.Create(ctx, &typeship.PackagesCreateParams{Type: typeship.TargetTypeCLI, Source: typeship.SpecSourceInputOfURL(typeship.URLSpecSourceInput{Type: "url", URL: typeship.URLSpecSourceSettingsInput{Href: "https://typeship.dev/examples/petstore/openapi.yaml"}})})
 	if err != nil {
 		var apiErr *typeship.APIError
 		if errors.As(err, &apiErr) {
@@ -108,7 +108,7 @@ Pass `WithAPIResponse` to read the status, headers, and request id of a call alo
 
 ```go
 var meta typeship.APIResponse
-result, err := client.Organization.Get(ctx, typeship.WithAPIResponse(&meta))
+result, err := client.Organization.Get(ctx, nil, typeship.WithAPIResponse(&meta))
 fmt.Println(meta.StatusCode, meta.RequestID, meta.Header.Get("RateLimit-Remaining"))
 ```
 
